@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniParcel — Parcel Sorting System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ── Sorting-system-specific styles ─────────────────────────── */
+    body { background: #0f172a; color: #f8fafc; }
+
+    .sort-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border-bottom: 2px solid #2563eb;
+      padding: 0;
+    }
+    .sort-nav {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .sort-brand { display: flex; align-items: center; gap: 0.75rem; }
+    .sort-brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.35rem;
+    }
+    .sort-brand h1 { font-size: 1.15rem; font-weight: 900; color: white; margin: 0; }
+    .sort-brand p  { font-size: 0.72rem; color: #94a3b8; margin: 0; }
+
+    .sort-main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .sort-main { grid-template-columns: 1fr; }
+    }
+
+    /* ── Scanner / Intake panel ─────────────────────────────────── */
+    .intake-panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .intake-panel-header {
+      padding: 1.25rem 1.5rem;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      display: flex; align-items: center; gap: 0.65rem;
+    }
+    .intake-panel-header h2 { font-size: 0.95rem; font-weight: 800; color: white; margin: 0; }
+    .intake-panel-body { padding: 1.35rem; }
+
+    .scanner-pulse-ring {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: rgba(37,99,235,0.15);
+      border: 2px solid #2563eb;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.85rem;
+      margin: 0 auto 1.15rem auto;
+      animation: sortPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes sortPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); }
+      50%       { box-shadow: 0 0 0 14px rgba(37,99,235,0); }
+    }
+    .scanner-pulse-ring.scanned {
+      background: rgba(22,163,74,0.2);
+      border-color: #16a34a;
+      animation: none;
+    }
+
+    .sort-input-group { margin-bottom: 1rem; }
+    .sort-input-group label {
+      display: block;
+      font-size: 0.78rem; font-weight: 700;
+      color: #94a3b8; margin-bottom: 0.4rem;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .sort-input {
+      width: 100%; padding: 0.75rem 1rem;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 10px;
+      color: white;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: 0.04em;
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+    .sort-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.2);
+    }
+    .sort-input.flash-green {
+      border-color: #16a34a;
+      background: rgba(22,163,74,0.08);
+    }
+
+    .day-selector {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem;
+      margin-bottom: 1rem;
+    }
+    .day-btn {
+      padding: 0.5rem 0;
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 8px;
+      color: #64748b;
+      font-size: 0.7rem; font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .day-btn:hover { border-color: #2563eb; color: #93c5fd; }
+    .day-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: white;
+    }
+    .day-btn .day-letter { font-size: 1rem; font-family: 'JetBrains Mono', monospace; display: block; }
+    .day-btn .day-name   { font-size: 0.6rem; opacity: 0.75; display: block; }
+
+    .sort-btn {
+      width: 100%; padding: 0.85rem;
+      border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white; font-size: 0.9rem; font-weight: 800;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .sort-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,99,235,0.35); }
+    .sort-btn:active { transform: translateY(0); }
+    .sort-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Result Tag Display ─────────────────────────────────────── */
+    .sort-result-panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      overflow: hidden;
+      position: sticky;
+      top: 1rem;
+    }
+    .sort-result-header {
+      padding: 1rem 1.5rem;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      font-size: 0.82rem; font-weight: 700;
+      color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .sort-result-body { padding: 1.35rem; }
+
+    .tag-display-empty {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: #475569;
+    }
+    .tag-display-empty .big-icon { font-size: 3rem; margin-bottom: 0.5rem; }
+
+    .tag-result-card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #2563eb;
+      animation: tagSlideIn 0.35s ease;
+    }
+    @keyframes tagSlideIn {
+      from { opacity:0; transform: translateY(16px) scale(0.96); }
+      to   { opacity:1; transform: translateY(0) scale(1); }
+    }
+    .tag-big {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%);
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+    }
+    .tag-label-row { font-size: 0.75rem; font-weight: 700; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.5rem; }
+    .tag-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: white;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .tag-sub { font-size: 0.82rem; color: #93c5fd; font-weight: 600; }
+
+    .tag-shelf-arrow {
+      background: #2563eb;
+      padding: 0.9rem 1.5rem;
+      text-align: center;
+      font-size: 0.95rem; font-weight: 800;
+      color: white;
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+
+    .tag-detail-grid {
+      background: #0f172a;
+      padding: 1.15rem 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem 1rem;
+    }
+    .tag-detail-item .tdi-label {
+      font-size: 0.7rem; color: #64748b; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .tag-detail-item .tdi-val {
+      font-size: 0.875rem; font-weight: 700; color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── Day shelf overview ─────────────────────────────────────── */
+    .overview-panel {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .overview-header {
+      padding: 1rem 1.5rem;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .overview-header h3 { font-size: 0.9rem; font-weight: 800; color: white; margin: 0; }
+    .overview-header p  { font-size: 0.75rem; color: #64748b; margin: 0; }
+
+    .parcel-list-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .parcel-list-table th {
+      padding: 0.65rem 1rem;
+      text-align: left;
+      font-size: 0.7rem; font-weight: 800;
+      color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;
+      border-bottom: 1px solid #1e293b;
+      background: #0f172a;
+    }
+    .parcel-list-table td {
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      border-bottom: 1px solid #1e293b;
+      vertical-align: middle;
+    }
+    .parcel-list-table tr:hover td { background: rgba(37,99,235,0.05); }
+    .parcel-list-table tr:last-child td { border-bottom: none; }
+
+    .sort-tag-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem; font-weight: 900;
+      padding: 0.3rem 0.65rem;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #1e3a8a, #1e1b4b);
+      color: white;
+      border: 1px solid #3b82f6;
+      white-space: nowrap;
+    }
+    .day-letter-chip {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px;
+      border-radius: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem; font-weight: 900;
+      color: white;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 700px) {
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-tile {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 1.05rem 1.15rem;
+    }
+    .stat-tile .num  { font-size: 1.85rem; font-weight: 900; color: white; line-height: 1; }
+    .stat-tile .lbl  { font-size: 0.7rem; font-weight: 700; color: #64748b; text-transform: uppercase; margin-top: 0.2rem; }
+
+    .filter-strip {
+      display: flex; gap: 0.5rem; flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .f-pill {
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      font-size: 0.75rem; font-weight: 700;
+      color: #94a3b8;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .f-pill:hover { border-color: #2563eb; color: #93c5fd; }
+    .f-pill.active { background: #2563eb; border-color: #2563eb; color: white; }
+
+    .empty-list {
+      text-align: center;
+      padding: 2.5rem;
+      color: #475569;
+      font-size: 0.875rem;
+    }
+
+    .manual-add-section {
+      margin-top: 1.35rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid #334155;
+    }
+    .manual-add-section label {
+      font-size: 0.72rem; font-weight: 700;
+      color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;
+      display: block; margin-bottom: 0.35rem;
+    }
+    .manual-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.65rem; }
+
+    .badge-status-sort {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.68rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .bs-ready    { background: #dcfce7; color: #166534; }
+    .bs-paid     { background: #dbeafe; color: #1e40af; }
+    .bs-transit  { background: #fef3c7; color: #92400e; }
+    .bs-done     { background: #f1f5f9; color: #475569; }
+
+    .preview-box {
+      background: #0f172a;
+      border: 1px dashed #334155;
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+    .preview-box .preview-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.35rem; font-weight: 900;
+      color: #60a5fa;
+      display: block;
+      margin: 0.25rem 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       Top Navigation Bar
+       ====================================================================== -->
+  <header class="sort-header">
+    <nav class="sort-nav">
+      <div class="sort-brand">
+        <div class="sort-brand-icon">📬</div>
+        <div>
+          <h1>UniParcel <span style="background:rgba(255,255,255,0.12); padding:0.15rem 0.5rem; border-radius:5px; font-size:0.7rem; letter-spacing:0.07em;">SORTING SYSTEM</span></h1>
+          <p>Pusat Mel Universiti · Staff Intake & Shelf Assignment Terminal</p>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+        <!-- Live day indicator -->
+        <div id="liveDayBadge" style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:0.4rem 0.8rem; font-size:0.75rem; font-weight:800; color:#93c5fd; font-family:'JetBrains Mono',monospace;"></div>
+
+        <a href="staff.html" class="btn-secondary-nav" style="text-decoration:none; border-color:#334155; color:#94a3b8; font-size:0.8rem;">🏢 Counter</a>
+        <a href="student.html" target="_blank" class="btn-secondary-nav" style="text-decoration:none; border-color:#334155; color:#94a3b8; font-size:0.8rem;">🎓 Student</a>
+        <a href="index.html" class="btn-secondary-nav" style="text-decoration:none; border-color:#334155; color:#94a3b8; font-size:0.8rem;">🏠 Hub</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ======================================================================
+       Stats Strip
+       ====================================================================== -->
+  <div style="max-width:1280px; margin:0 auto; padding:1.5rem 1.5rem 0 1.5rem;">
+    <div class="stats-strip">
+      <div class="stat-tile">
+        <div class="num" id="statToday">0</div>
+        <div class="lbl">📦 Today's Intake</div>
+      </div>
+      <div class="stat-tile">
+        <div class="num" id="statPending">0</div>
+        <div class="lbl">⏳ Awaiting Collection</div>
+      </div>
+      <div class="stat-tile">
+        <div class="num" id="statShelvesUsed">0</div>
+        <div class="lbl">🗄️ Shelves Used Today</div>
+      </div>
+      <div class="stat-tile">
+        <div class="num" id="statTotal">0</div>
+        <div class="lbl">📋 Total in Database</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Main Content Grid: [Intake Panel] | [Result Tag + Parcel List]
+       ====================================================================== -->
+  <div class="sort-main">
+
+    <!-- LEFT — Scanner Intake Panel -->
+    <div>
+      <div class="intake-panel">
+        <div class="intake-panel-header">
+          <span style="font-size:1.1rem;">📡</span>
+          <div>
+            <h2>Scan or Enter Tracking Number</h2>
+            <div id="hardwareScannerBadge" style="font-size:0.68rem; color:#22c55e; font-weight:700; margin-top:0.1rem; transition:all 0.3s;">
+              ● Hardware Scanner Armed — Scan barcode to auto-fill
+            </div>
+          </div>
+        </div>
+
+        <div class="intake-panel-body">
+
+          <!-- Scanner Animation Ring -->
+          <div class="scanner-pulse-ring" id="scannerRing">📦</div>
+
+          <!-- Tracking Number Input -->
+          <div class="sort-input-group">
+            <label>Tracking Number (scan or type)</label>
+            <input
+              type="text"
+              id="sortTrackingInput"
+              class="sort-input"
+              placeholder="e.g. SPXMY0829104A"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <!-- Live preview tag -->
+            <div class="preview-box" id="sortPreviewBox" style="display:none;">
+              Preview:
+              <span class="preview-tag" id="sortPreviewTag">—</span>
+              <span id="sortPreviewDesc" style="font-size:0.75rem;"></span>
+            </div>
+          </div>
+
+          <!-- Day of Arrival Selector -->
+          <div class="sort-input-group">
+            <label>Day of Arrival at Pusat Mel</label>
+            <div class="day-selector" id="daySelectorGrid">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- Date input (auto-set by day selector) -->
+          <div class="sort-input-group">
+            <label>Arrival Date</label>
+            <input type="date" id="sortDateInput" class="sort-input" style="font-family:inherit; font-size:0.9rem;">
+          </div>
+
+          <!-- Intake Button -->
+          <button class="sort-btn" id="sortIntakeBtn" onclick="SortingApp.intakeParcel()">
+            <span>📥 Assign Sort Tag & Log Parcel</span>
+          </button>
+
+          <!-- Divider -->
+          <div class="manual-add-section">
+            <label>➕ Register New Parcel into Database</label>
+            <div class="manual-fields">
+              <div>
+                <label style="font-size:0.7rem; color:#64748b; display:block; margin-bottom:0.25rem;">Student ID</label>
+                <input type="text" id="newStudentId" class="sort-input" placeholder="B032110045" style="font-size:0.8rem; padding:0.55rem 0.75rem;">
+              </div>
+              <div>
+                <label style="font-size:0.7rem; color:#64748b; display:block; margin-bottom:0.25rem;">Courier</label>
+                <input type="text" id="newCourier" class="sort-input" placeholder="Shopee Xpress" style="font-size:0.8rem; padding:0.55rem 0.75rem;">
+              </div>
+            </div>
+            <div class="manual-fields">
+              <div>
+                <label style="font-size:0.7rem; color:#64748b; display:block; margin-bottom:0.25rem;">Student Name (optional)</label>
+                <input type="text" id="newStudentName" class="sort-input" placeholder="Ahmad bin Zulkifli" style="font-size:0.8rem; padding:0.55rem 0.75rem;">
+              </div>
+              <div>
+                <label style="font-size:0.7rem; color:#64748b; display:block; margin-bottom:0.25rem;">Phone (optional)</label>
+                <input type="text" id="newPhone" class="sort-input" placeholder="012-XXXXXXX" style="font-size:0.8rem; padding:0.55rem 0.75rem;">
+              </div>
+            </div>
+            <button class="sort-btn" style="background:linear-gradient(135deg,#059669,#047857); font-size:0.82rem; padding:0.65rem;" onclick="SortingApp.registerAndSort()">
+              <span>📋 Register New Parcel + Sort Tag</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT — Result + Parcel List -->
+    <div style="display:flex; flex-direction:column; gap:1.25rem;">
+
+      <!-- Sort Result Tag Card -->
+      <div class="sort-result-panel">
+        <div class="sort-result-header">Sort Result</div>
+        <div class="sort-result-body">
+          <div id="sortResultArea">
+            <div class="tag-display-empty">
+              <div class="big-icon">🏷️</div>
+              <p style="font-weight:700; font-size:0.9rem; color:#64748b; margin:0.25rem 0;">
+                Scan or enter a tracking number
+              </p>
+              <p style="font-size:0.78rem; color:#475569; margin:0;">
+                The system will compute the sort tag and shelf assignment automatically.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day Legend -->
+      <div style="background:#1e293b; border:1px solid #334155; border-radius:14px; padding:1rem 1.25rem;">
+        <div style="font-size:0.72rem; font-weight:800; color:#64748b; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.65rem;">Day Prefix Reference (A–G)</div>
+        <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:0.4rem; text-align:center;">
+          <div style="background:#0f172a; border-radius:8px; padding:0.5rem 0;">
+            <div style="font-family:'JetBrains Mono',monospace; font-weight:900; color:#60a5fa; font-size:1rem;">A</div>
+            <div style="font-size:0.62rem; color:#64748b; margin-top:0.1rem;">Mon</div>
+          </div>
+          <div style="background:#0f172a; border-radius:8px; padding:0.5rem 0;">
+            <div style="font-family:'JetBrains Mono',monospace; font-weight:900; color:#a78bfa; font-size:1rem;">B</div>
+            <div style="font-size:0.62rem; color:#64748b; margin-top:0.1rem;">Tue</div>
+          </div>
+          <div style="background:#0f172a; border-radius:8px; padding:0.5rem 0;">
+            <div style="font-family:'JetBrains Mono',monospace; font-weight:900; color:#34d399; font-size:1rem;">C</div>
+            <div style="font-size:0.62rem; color:#64748b; margin-top:0.1rem;">Wed</div>
+          </div>
+          <div style="background:#0f172a; border-radius:8px; padding:0.5rem 0;">
+            <div style="font-family:'JetBrains Mono',monospace; font-weight:900; color:#fbbf24; font-size:1rem;">D</div>
+            <div style="font-size:0.62rem; color:#64748b; margin-top:0.1rem;">Thu</div>
+          </div>
+          <div style="background:#0f172a; border-radius:8px; padding:0.5rem 0;">
+            <div style="font-family:'JetBrains Mono',monospace; font-weight:900; color:#fb923c; font-size:1rem;">E</div>
+            <div style="font-size:0.62rem; color:#64748b; margin-top:0.1rem;">Fri</div>
+          </div>
+          <div style="background:#0f172a; border-radius:8px; padding:0.5rem 0;">
+            <div style="font-family:'JetBrains Mono',monospace; font-weight:900; color:#f472b6; font-size:1rem;">F</div>
+            <div style="font-size:0.62rem; color:#64748b; margin-top:0.1rem;">Sat</div>
+          </div>
+          <div style="background:#0f172a; border-radius:8px; padding:0.5rem 0;">
+            <div style="font-family:'JetBrains Mono',monospace; font-weight:900; color:#e879f9; font-size:1rem;">G</div>
+            <div style="font-size:0.62rem; color:#64748b; margin-top:0.1rem;">Sun</div>
+          </div>
+        </div>
+        <div style="margin-top:0.75rem; font-size:0.72rem; color:#475569; line-height:1.55;">
+          <strong style="color:#64748b;">Tag format:</strong>&nbsp;
+          <span style="font-family:'JetBrains Mono',monospace; color:#60a5fa;">[Day]-[Shelf2Digits]-[Sequence]</span>
+          &nbsp;·&nbsp; e.g. <span style="font-family:'JetBrains Mono',monospace; color:#a78bfa;">B-04-2</span> = Tuesday, Shelf 4, 2nd parcel
+        </div>
+      </div>
+
+      <!-- Parcel List with filter -->
+      <div class="overview-panel">
+        <div class="overview-header">
+          <div>
+            <h3>📋 Sorted Parcel Register</h3>
+            <p id="listSubtitle">Loading...</p>
+          </div>
+          <button class="sort-btn" style="width:auto; padding:0.45rem 1rem; font-size:0.78rem;" onclick="SortingApp.refreshList()">↻ Refresh</button>
+        </div>
+
+        <!-- Filter pills -->
+        <div style="padding:0.85rem 1.25rem; border-bottom:1px solid #1e293b;">
+          <div class="filter-strip" id="filterStrip">
+            <button class="f-pill active" data-filter="all" onclick="SortingApp.setFilter('all', this)">All</button>
+            <button class="f-pill" data-filter="today" onclick="SortingApp.setFilter('today', this)">Today</button>
+            <button class="f-pill" data-filter="ready_for_pickup" onclick="SortingApp.setFilter('ready_for_pickup', this)">Ready</button>
+            <button class="f-pill" data-filter="paid_ready" onclick="SortingApp.setFilter('paid_ready', this)">Paid</button>
+            <button class="f-pill" data-filter="not_available" onclick="SortingApp.setFilter('not_available', this)">In Transit</button>
+            <button class="f-pill" data-filter="completed" onclick="SortingApp.setFilter('completed', this)">Collected</button>
+          </div>
+        </div>
+
+        <div id="parcelListBody" style="overflow-x:auto;">
+          <table class="parcel-list-table">
+            <thead>
+              <tr>
+                <th>Sort Tag</th>
+                <th>Tracking No.</th>
+                <th>Shelf</th>
+                <th>Courier</th>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Arrived</th>
+              </tr>
+            </thead>
+            <tbody id="parcelListRows">
+              <tr><td colspan="7" class="empty-list">Loading parcels...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="shared-db.js"></script>
+  <script src="sorting.js"></script>
+</body>
+</html>

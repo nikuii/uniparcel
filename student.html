@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniParcel - Student Parcel Collection Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body style="background: #f8fafc;">
+
+  <!-- ========================================================================
+       Student Portal Top Navigation
+       ======================================================================== -->
+  <header class="top-navbar">
+    <div class="nav-container">
+      <div class="brand-wrapper" onclick="location.reload()">
+        <div class="brand-icon" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">🎓</div>
+        <div class="brand-text">
+          <h1>UniParcel <span class="brand-badge" style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;">STUDENT PORTAL</span></h1>
+          <p>Pusat Mel Universiti &bull; Self-Service Parcel Hub</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a href="staff.html" target="_blank" class="btn-secondary-nav" style="text-decoration: none;">
+          <span>🏢 Staff Portal ↗</span>
+        </a>
+        <a href="demo.html" class="btn-secondary-nav" style="text-decoration: none; border-color: #818cf8; color: #4338ca;">
+          <span>🧪 Demo Lab</span>
+        </a>
+        <a href="index.html" class="btn-secondary-nav" style="text-decoration: none;">
+          <span>🏠 Main Hub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Clean Stepper / Progress Bar
+       ======================================================================== -->
+  <section class="flowchart-tracker-bar">
+    <div class="tracker-container">
+      <div class="tracker-header">
+        <div class="tracker-title">
+          <span>Pickup Process:</span>
+          <span id="studentStepBadge" class="tracker-status-badge">
+            <span class="pulse-dot"></span> 1. Credentials Lookup
+          </span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--gray-500);">
+          Pusat Mel Counter 1 &bull; Hours: 8:30 AM – 5:00 PM
+        </div>
+      </div>
+
+      <div class="tracker-steps">
+        <div class="step-node active" data-step="student_login"><span>1. Lookup Parcel</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="check_db"><span>2. Check Status</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="display_details"><span>3. Shelf &amp; Fee</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="payment_screen"><span>4. Payment</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="generate_qr"><span>5. Digital QR Pass</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="status_completed"><span>6. Collected</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Main Content Layout
+       ======================================================================== -->
+  <main class="main-content">
+    <div class="student-portal-grid">
+
+      <!-- Left Column: Student Login / Credentials Lookup -->
+      <div class="app-card">
+        <div class="card-header">
+          <div class="card-header-title">
+            <div class="card-icon" style="background: #eff6ff; color: #1d4ed8;">🔑</div>
+            <div>
+              <h2>Parcel Lookup</h2>
+              <p>Search using your student details</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <form id="studentSearchForm" onsubmit="event.preventDefault(); StudentApp.handleSearch();">
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="studentNameInput">Student Full Name</label>
+              <div class="input-with-icon">
+                <span class="input-icon">👤</span>
+                <input 
+                  type="text" 
+                  id="studentNameInput" 
+                  class="form-control" 
+                  placeholder="e.g. Ahmad bin Zulkifli"
+                  autocomplete="name"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="studentIdInput">Student ID (Matric No.)</label>
+              <div class="input-with-icon">
+                <span class="input-icon">🎓</span>
+                <input 
+                  type="text" 
+                  id="studentIdInput" 
+                  class="form-control" 
+                  placeholder="e.g. 2026123456"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="studentTrackingInput">Tracking Number</label>
+              <div class="input-with-icon">
+                <span class="input-icon">📦</span>
+                <input 
+                  type="text" 
+                  id="studentTrackingInput" 
+                  class="form-control" 
+                  placeholder="e.g. SPXMY0829104, JNT982341201"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.15rem;">
+              <label class="form-label" for="studentPhoneInput">Phone Number</label>
+              <div class="input-with-icon">
+                <span class="input-icon">📱</span>
+                <input 
+                  type="tel" 
+                  id="studentPhoneInput" 
+                  class="form-control" 
+                  placeholder="e.g. 012-3456789"
+                  autocomplete="tel"
+                  required
+                >
+              </div>
+            </div>
+
+            <button type="submit" id="searchSubmitBtn" class="btn btn-primary btn-block">
+              <span>🔍 Find &amp; Verify Parcel</span>
+            </button>
+          </form>
+
+          <!-- User Guide Card -->
+          <div style="margin-top: 1.5rem; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 1.15rem; font-size: 0.825rem; color: var(--gray-600);">
+            <div style="font-weight: 700; color: var(--gray-900); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.4rem;">
+              <span>ℹ️</span> How Campus Collection Works:
+            </div>
+            <ol style="padding-left: 1.25rem; line-height: 1.65;">
+              <li>Enter your <strong>Full Name</strong>, <strong>Student ID (Matric No.)</strong>, <strong>Tracking Number</strong>, and <strong>Phone Number</strong>.</li>
+              <li>The system searches and automatically finds <strong>exact or similar tracking numbers</strong> in the Pusat Mel database.</li>
+              <li>When your parcel is ready, view your <strong>Assigned Shelf Location Code</strong>.</li>
+              <li>Settle the standard university holding fee (<strong>RM 1.00</strong>) via FPX Online Banking or Touch 'n Go eWallet.</li>
+              <li>Receive your <strong>Dynamic Pick-Up Pass (Code 39 1D Barcode &amp; QR)</strong> and present it at Counter 1 to collect your package.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Dynamic Student Display -->
+      <div id="studentMainDisplay">
+        <div style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); border-radius: 18px; border: 1.5px dashed var(--gray-300); padding: 3.5rem 1.5rem; text-align: center; color: var(--gray-500);">
+          <div style="font-size: 3rem; margin-bottom: 0.75rem;">📦</div>
+          <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--gray-800); margin-bottom: 0.35rem;">
+            Ready to Check Your Parcel
+          </h3>
+          <p style="font-size: 0.85rem; max-width: 420px; margin: 0 auto; line-height: 1.5;">
+            Enter your <strong>Name</strong>, <strong>Student ID</strong>, <strong>Tracking Number</strong>, and <strong>Phone Number</strong> on the left. The system will search for your parcel and match similar tracking numbers in the database.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       Payment Gateway Modal Screen
+       ======================================================================== -->
+  <div id="studentPaymentModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><span>💳</span> Holding Fee Checkout</h3>
+        <button class="modal-close-btn" onclick="StudentApp.closePaymentModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid #bfdbfe; border-radius: var(--radius-md); padding: 1.15rem 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--primary);">Campus Parcel Storage Fee</div>
+            <div style="font-size: 0.85rem; color: var(--gray-700);">UniParcel Pusat Mel Pickup</div>
+          </div>
+          <div style="font-size: 1.6rem; font-weight: 900; color: var(--primary-dark);">RM 1.00</div>
+        </div>
+
+        <div class="payment-method-selector">
+          <div class="method-tab active" id="fpxTabBtn" onclick="StudentApp.selectPaymentTab('fpx')">
+            <div class="method-tab-icon">🏦</div>
+            <div class="method-tab-title">FPX Online Banking</div>
+          </div>
+          <div class="method-tab" id="ewalletTabBtn" onclick="StudentApp.selectPaymentTab('ewallet')">
+            <div class="method-tab-icon">📱</div>
+            <div class="method-tab-title">eWallet / QR</div>
+          </div>
+        </div>
+
+        <!-- FPX Bank Grid -->
+        <div id="fpxBankOptions" class="gateway-options-grid">
+          <div class="gateway-option selected" onclick="StudentApp.selectBank('Maybank2u', this)">
+            <div class="gateway-icon" style="background: #fef08a; color: #854d0e;">M</div>
+            <div class="gateway-name">Maybank2u</div>
+          </div>
+          <div class="gateway-option" onclick="StudentApp.selectBank('CIMB Clicks', this)">
+            <div class="gateway-icon" style="background: #fee2e2; color: #991b1b;">C</div>
+            <div class="gateway-name">CIMB Clicks</div>
+          </div>
+          <div class="gateway-option" onclick="StudentApp.selectBank('Bank Islam', this)">
+            <div class="gateway-icon" style="background: #ecfdf5; color: #065f46;">B</div>
+            <div class="gateway-name">Bank Islam</div>
+          </div>
+          <div class="gateway-option" onclick="StudentApp.selectBank('RHB Now', this)">
+            <div class="gateway-icon" style="background: #dbeafe; color: #1e40af;">R</div>
+            <div class="gateway-name">RHB Now</div>
+          </div>
+        </div>
+
+        <!-- eWallet Grid -->
+        <div id="ewalletOptions" class="gateway-options-grid" style="display: none;">
+          <div class="gateway-option" onclick="StudentApp.selectBank('Touch n Go eWallet', this)">
+            <div class="gateway-icon" style="background: #dbeafe; color: #0284c7;">T</div>
+            <div class="gateway-name">Touch 'n Go</div>
+          </div>
+          <div class="gateway-option" onclick="StudentApp.selectBank('GrabPay', this)">
+            <div class="gateway-icon" style="background: #dcfce7; color: #15803d;">G</div>
+            <div class="gateway-name">GrabPay</div>
+          </div>
+          <div class="gateway-option" onclick="StudentApp.selectBank('ShopeePay', this)">
+            <div class="gateway-icon" style="background: #ffedd5; color: #ea580c;">S</div>
+            <div class="gateway-name">ShopeePay</div>
+          </div>
+          <div class="gateway-option" onclick="StudentApp.selectBank('DuitNow QR', this)">
+            <div class="gateway-icon" style="background: #fce7f3; color: #be185d;">D</div>
+            <div class="gateway-name">DuitNow QR</div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.25rem;">
+          <button id="paySuccessBtn" class="btn btn-primary btn-block" style="font-size: 1rem; padding: 0.85rem;" onclick="StudentApp.processPayment(true)">
+            <span>🔒 Confirm &amp; Pay RM 1.00</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-block" onclick="StudentApp.closePaymentModal()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer>
+    <div style="max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <strong>UniParcel Student Portal</strong> &bull; Pusat Mel Universiti
+      </div>
+      <div>
+        <a href="staff.html" target="_blank" style="color: var(--primary); font-weight: 700; text-decoration: none;">
+          Pusat Mel Staff Counter ↗
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="shared-db.js"></script>
+  <script src="student.js"></script>
+</body>
+</html>

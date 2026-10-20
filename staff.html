@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniParcel - Pusat Mel Staff Counter Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .staff-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 800px) {
+      .staff-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-card .num {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--gray-900);
+      line-height: 1.1;
+    }
+    .stat-card .label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--gray-500);
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-pill-btn {
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--gray-200);
+      background: white;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .filter-pill-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body style="background: #f1f5f9;">
+
+  <!-- ========================================================================
+       Staff Navigation Bar
+       ======================================================================== -->
+  <header class="top-navbar" style="border-bottom: 2px solid #2563eb;">
+    <div class="nav-container">
+      <div class="brand-wrapper" onclick="location.reload()">
+        <div class="brand-icon" style="background: linear-gradient(135deg, #0f172a, #1e293b);">🏢</div>
+        <div class="brand-text">
+          <h1>UniParcel <span class="brand-badge" style="background: #0f172a; color: white;">STAFF TERMINAL</span></h1>
+          <p>Pusat Mel Universiti &bull; Counter 1 Terminal</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn btn-secondary-nav" onclick="StaffApp.openAddParcelModal()">
+          <span>➕ Log Incoming Parcel</span>
+        </button>
+
+        <a href="sorting.html" class="btn btn-primary" style="padding: 0.5rem 0.85rem; font-size: 0.8rem; text-decoration: none; background: linear-gradient(135deg,#2563eb,#1d4ed8);">
+          <span>📬 Sorting System ↗</span>
+        </a>
+
+        <a href="student.html" target="_blank" class="btn btn-primary" style="padding: 0.5rem 0.85rem; font-size: 0.8rem; text-decoration: none;">
+          <span>🎓 Student Portal ↗</span>
+        </a>
+
+        <a href="demo.html" class="btn-secondary-nav" style="text-decoration: none; border-color: #818cf8; color: #4338ca;">
+          <span>🧪 Demo Lab</span>
+        </a>
+
+        <a href="index.html" class="btn-secondary-nav" style="text-decoration: none;">
+          <span>🏠 Main Hub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Terminal Status Strip
+       ======================================================================== -->
+  <section class="flowchart-tracker-bar" style="background: #ffffff; border-bottom: 1px solid var(--gray-200);">
+    <div class="tracker-container">
+      <div class="tracker-header">
+        <div class="tracker-title" style="color: var(--gray-800);">
+          <span>Counter Status:</span>
+          <span class="tracker-status-badge" style="background: #ecfdf5; color: #047857; border-color: #a7f3d0;">
+            <span class="pulse-dot"></span> Terminal Armed &bull; Scanner Active
+          </span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--gray-500);">
+          Operator ID: <strong>STAFF-MEL-01</strong> &bull; Workstation 1
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       Main Content Layout
+       ======================================================================== -->
+  <main class="main-content">
+
+    <!-- Staff Live Metrics -->
+    <div class="staff-stats-grid">
+      <div class="stat-card">
+        <div class="num" id="statTotal">0</div>
+        <div class="label">Total Hub Parcels</div>
+      </div>
+      <div class="stat-card" style="border-left: 4px solid #f59e0b;">
+        <div class="num" id="statReady" style="color: #d97706;">0</div>
+        <div class="label">Ready / Awaiting Payment</div>
+      </div>
+      <div class="stat-card" style="border-left: 4px solid #2563eb;">
+        <div class="num" id="statPaid" style="color: #2563eb;">0</div>
+        <div class="label">Paid & Ready for Pickup</div>
+      </div>
+      <div class="stat-card" style="border-left: 4px solid #059669;">
+        <div class="num" id="statCompleted" style="color: #059669;">0</div>
+        <div class="label">Handed Over / Completed</div>
+      </div>
+    </div>
+
+    <!-- Staff Scanner & Verification Grid -->
+    <div class="counter-grid" style="margin-bottom: 2rem;">
+
+      <!-- Left Column: Scanner Terminal -->
+      <div class="scanner-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <div style="font-weight: 800; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>📷</span> Counter Scanner Terminal
+          </div>
+          <span id="hardwareScannerBadge" style="font-size: 0.75rem; background: rgba(34, 197, 94, 0.2); color: #4ade80; padding: 0.25rem 0.65rem; border-radius: 4px; font-weight: 700; transition: all 0.2s ease;">
+            🟢 1D/2D HARDWARE SCANNER ACTIVE
+          </span>
+        </div>
+
+        <!-- Laser Scan Viewfinder -->
+        <div class="scanner-viewfinder">
+          <div class="scanner-laser-line"></div>
+          <div style="font-size: 2.75rem; opacity: 0.7;">📲 ⇆ 📟</div>
+          <div style="font-size: 0.85rem; font-weight: 600; color: var(--gray-300); text-align: center; padding: 0 1.25rem;">
+            Align student's 1D Barcode or dynamic QR pass in front of scanner
+          </div>
+        </div>
+
+        <!-- Scanner Input Form -->
+        <form onsubmit="event.preventDefault(); StaffApp.handleScan();">
+          <div class="form-group" style="margin-bottom: 0.85rem;">
+            <label class="form-label" style="color: var(--gray-300); display: flex; justify-content: space-between;">
+              <span>1D / 2D Scanner Input:</span>
+              <span style="color: #94a3b8; font-size: 0.725rem; font-weight: normal;">Hardware listener enabled</span>
+            </label>
+            <div class="input-with-icon">
+              <span class="input-icon">🔖</span>
+              <input 
+                type="text" 
+                id="staffScanInput" 
+                class="form-control" 
+                placeholder="Scan with 1D gun or type tracking number"
+                style="background: #1e293b; border-color: #334155; color: white; font-family: monospace;"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+
+          <button id="staffScanBtn" type="submit" class="btn btn-success btn-block" style="font-size: 1rem;">
+            <span>📷 Manual Scan / Enter</span>
+          </button>
+        </form>
+
+        <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.15); border-radius: 8px; font-size: 0.75rem; color: #94a3b8; text-align: center;">
+          ⚡ <strong>1D Scanner Gun Integration:</strong> Point your USB or Bluetooth 1D laser scanner at any package or student ticket and pull the trigger. It automatically detects and processes without needing to click the input field!
+        </div>
+      </div>
+
+      <!-- Right Column: Verification & Handover Screen -->
+      <div id="staffDisplayArea">
+        <div style="background: white; border-radius: 18px; border: 1.5px dashed var(--gray-300); padding: 4rem 1.5rem; text-align: center; color: var(--gray-500); height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+          <div style="font-size: 3.5rem; margin-bottom: 0.75rem;">🖥️</div>
+          <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--gray-900); margin-bottom: 0.35rem;">
+            Terminal Awaiting QR Pass
+          </h3>
+          <p style="font-size: 0.85rem; max-width: 380px; margin: 0 auto; line-height: 1.5;">
+            When a student arrives at Counter 1, scan their dynamic QR ticket to auto-verify payment status and identify the storage shelf location code.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Campus Shelf Storage Inventory Table -->
+    <div class="app-card">
+      <div class="card-header" style="flex-wrap: wrap; gap: 0.75rem;">
+        <div class="card-header-title">
+          <div class="card-icon" style="background: #eff6ff; color: #1e40af;">📦</div>
+          <div>
+            <h2>Pusat Mel Shelf Storage Inventory</h2>
+            <p>Active packages stored on shelves ready for pickup</p>
+          </div>
+        </div>
+
+        <div class="filter-pills">
+          <button class="filter-pill-btn active" data-filter="all" onclick="StaffApp.filterInventory('all')">All</button>
+          <button class="filter-pill-btn" data-filter="ready" onclick="StaffApp.filterInventory('ready')">Unpaid</button>
+          <button class="filter-pill-btn" data-filter="paid" onclick="StaffApp.filterInventory('paid')">Paid & Ready</button>
+          <button class="filter-pill-btn" data-filter="completed" onclick="StaffApp.filterInventory('completed')">Completed</button>
+        </div>
+      </div>
+
+      <div class="card-body" style="padding: 0;">
+        <div class="db-table-wrapper" style="border: none; border-radius: 0;">
+          <table class="db-table">
+            <thead>
+              <tr>
+                <th>Tracking / Courier</th>
+                <th>Student Recipient</th>
+                <th>Shelf Location Code</th>
+                <th>Holding Fee</th>
+                <th>Status</th>
+                <th>Counter Action</th>
+              </tr>
+            </thead>
+            <tbody id="staffInventoryTable">
+              <!-- Rendered dynamically by staff.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========================================================================
+       Modal: Log Incoming Arriving Parcel
+       ======================================================================== -->
+  <div id="addParcelModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><span>📦</span> Log Incoming Campus Parcel</h3>
+        <button class="modal-close-btn" onclick="StaffApp.closeAddParcelModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form onsubmit="StaffApp.submitNewParcel(event)">
+          <div class="form-group">
+            <label class="form-label">Tracking Number *</label>
+            <input type="text" id="newTracking" class="form-control" placeholder="e.g. DHL99881122" required>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label">Student Name *</label>
+              <input type="text" id="newName" class="form-control" placeholder="e.g. Siti Sarah" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Student Matric ID *</label>
+              <input type="text" id="newMatric" class="form-control" placeholder="e.g. B032110255" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label class="form-label">Courier Service</label>
+              <select id="newCourier" class="form-control">
+                <option value="Shopee Xpress">Shopee Xpress</option>
+                <option value="J&T Express">J&T Express</option>
+                <option value="Pos Laju">Pos Laju</option>
+                <option value="Ninja Van">Ninja Van</option>
+                <option value="DHL eCommerce">DHL</option>
+                <option value="Lalamove">Lalamove</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Assign Shelf Location *</label>
+              <input type="text" id="newShelf" class="form-control" placeholder="e.g. SHELF B4-02" value="SHELF B4-02" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Student Phone Number</label>
+            <input type="text" id="newPhone" class="form-control" placeholder="e.g. 018-9988776">
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="StaffApp.closeAddParcelModal()">Cancel</button>
+            <button type="submit" class="btn btn-primary" style="flex: 1.5;"><span>Save & Assign Shelf</span></button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer>
+    <div style="max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <strong>UniParcel Pusat Mel Staff Counter Terminal</strong> &bull; Campus Mail &amp; Parcel Storage Hub
+      </div>
+      <div>
+        Counter 1 &bull; Universiti Campus Facility
+      </div>
+    </div>
+  </footer>
+
+  <script src="shared-db.js"></script>
+  <script src="staff.js"></script>
+</body>
+</html>

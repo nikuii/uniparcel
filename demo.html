@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniParcel - Demo & 1D Barcode Scanner Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .lab-hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%);
+      color: white;
+      padding: 3.5rem 1.5rem;
+      border-radius: var(--radius-xl);
+      margin-bottom: 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .scanner-test-card {
+      background: #0f172a;
+      color: white;
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      border: 1px solid #334155;
+      box-shadow: var(--shadow-xl);
+    }
+    .barcode-display-frame {
+      background: white;
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: var(--shadow-md);
+      margin: 1.25rem 0;
+    }
+    .scanner-log-console {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #4ade80;
+      min-height: 90px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body style="background: #f8fafc;">
+
+  <!-- Navigation -->
+  <header class="top-navbar">
+    <div class="nav-container">
+      <div class="brand-wrapper" onclick="location.reload()">
+        <div class="brand-icon" style="background: linear-gradient(135deg, #7c3aed, #4f46e5);">🧪</div>
+        <div class="brand-text">
+          <h1>UniParcel Demo Lab</h1>
+          <p>Flowchart Sandbox &bull; 1D Barcode Scanner Integration</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a href="index.html" class="btn-secondary-nav" style="text-decoration: none;">
+          <span>🏠 Main Hub</span>
+        </a>
+        <a href="student.html" class="btn-secondary-nav" style="text-decoration: none;">
+          <span>🎓 Clean Student</span>
+        </a>
+        <a href="staff.html" class="btn-secondary-nav" style="text-decoration: none;">
+          <span>🏢 Clean Staff</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- Hero -->
+    <div class="lab-hero">
+      <span style="background: rgba(255,255,255,0.15); padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+        Interactive Testing Laboratory
+      </span>
+      <h2 style="font-size: 2.25rem; font-weight: 900; margin: 0.75rem 0 0.5rem 0; letter-spacing: -0.02em;">
+        Demo Instances &amp; 1D Barcode Scanner Lab
+      </h2>
+      <p style="font-size: 1.05rem; opacity: 0.9; max-width: 650px; margin: 0 auto 1.5rem auto; line-height: 1.6;">
+        Test the complete university parcel pickup flowchart with quick simulation scenarios and verify hardware 1D laser barcode scanner gun input in real time.
+      </p>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-primary" onclick="launchDualDemo()" style="background: #ffffff; color: #1e1b4b; box-shadow: 0 4px 14px rgba(0,0,0,0.25);">
+          <span>🚀 Launch Both Demo Instances (Side-by-Side)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Demo Instance Cards -->
+    <div class="instance-cards-grid" style="margin-bottom: 2rem;">
+
+      <!-- Card 1: Student Demo Instance -->
+      <div class="portal-launch-card" style="border-top: 6px solid #7c3aed;">
+        <div>
+          <span class="badge-pill" style="background: #ede9fe; color: #6d28d9;">Demo Instance 1</span>
+          <div style="font-size: 2.75rem; margin-bottom: 0.5rem;">🎓</div>
+          <h3 style="font-size: 1.45rem; font-weight: 900; color: var(--gray-900); margin-bottom: 0.5rem;">
+            Student Portal [Demo]
+          </h3>
+          <p style="font-size: 0.9rem; color: var(--gray-600); margin-bottom: 1.25rem; line-height: 1.5;">
+            Test student parcel lookup with <strong>One-Click Scenarios</strong>, simulate holding fee payment with success vs failure (testing flowchart green retry loop), and generate scannable 1D barcodes.
+          </p>
+
+          <div style="background: #f8fafc; border: 1px solid var(--gray-200); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; font-size: 0.825rem;">
+            <div style="font-weight: 800; color: var(--gray-800); margin-bottom: 0.4rem;">Demo Features:</div>
+            <ul style="padding-left: 1.2rem; color: var(--gray-600); line-height: 1.6;">
+              <li>Quick preset chips (Ready, In-Transit, Paid, Completed)</li>
+              <li>Payment success &amp; failure loopback simulation</li>
+              <li>Code 39 1D Barcode &amp; Dynamic QR Pass generator</li>
+              <li>Real-time handover sync with Staff counter</li>
+            </ul>
+          </div>
+        </div>
+
+        <a href="demo-student.html" target="_blank" class="btn btn-primary btn-block" style="text-decoration: none; font-size: 1.05rem; background: #7c3aed;">
+          <span>Launch Student Demo ↗</span>
+        </a>
+      </div>
+
+      <!-- Card 2: Staff Demo Instance -->
+      <div class="portal-launch-card" style="border-top: 6px solid #059669;">
+        <div>
+          <span class="badge-pill" style="background: #ecfdf5; color: #047857;">Demo Instance 2</span>
+          <div style="font-size: 2.75rem; margin-bottom: 0.5rem;">🏢</div>
+          <h3 style="font-size: 1.45rem; font-weight: 900; color: var(--gray-900); margin-bottom: 0.5rem;">
+            Staff Terminal [Demo &amp; 1D Scanner]
+          </h3>
+          <p style="font-size: 0.9rem; color: var(--gray-600); margin-bottom: 1.25rem; line-height: 1.5;">
+            Pusat Mel counter terminal equipped with a global <strong>1D/2D Hardware Scanner listener</strong>, mock rapid-scan buttons, on-screen barcode generator, and live shelf locator.
+          </p>
+
+          <div style="background: #f8fafc; border: 1px solid var(--gray-200); border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; font-size: 0.825rem;">
+            <div style="font-weight: 800; color: var(--gray-800); margin-bottom: 0.4rem;">Demo Features:</div>
+            <ul style="padding-left: 1.2rem; color: var(--gray-600); line-height: 1.6;">
+              <li>Global USB / Bluetooth 1D scanner gun listener</li>
+              <li>Prominently displays target shelf location code</li>
+              <li>Instant 1-click test scan simulation buttons</li>
+              <li>On-screen 1D barcode test card generator</li>
+            </ul>
+          </div>
+        </div>
+
+        <a href="demo-staff.html" target="_blank" class="btn btn-success btn-block" style="text-decoration: none; font-size: 1.05rem; background: #059669;">
+          <span>Launch Staff Demo ↗</span>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- ======================================================================
+         1D Barcode Scanner Hardware Test Bench
+         ====================================================================== -->
+    <div class="scanner-test-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid #334155; padding-bottom: 1rem;">
+        <div>
+          <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 800; color: #818cf8; letter-spacing: 0.05em;">
+            Hardware Integration Test Bench
+          </div>
+          <h3 style="font-size: 1.5rem; font-weight: 900; margin-top: 0.25rem;">
+            🎯 1D Barcode Scanner Live Integration
+          </h3>
+          <p style="font-size: 0.85rem; color: #94a3b8;">
+            Point your physical USB / Bluetooth handheld 1D barcode laser scanner gun at the barcode below and pull the trigger!
+          </p>
+        </div>
+
+        <span id="hardwareScannerBadge" style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid #22c55e; padding: 0.35rem 0.75rem; border-radius: 6px; font-weight: 800; font-size: 0.8rem;">
+          🟢 GLOBAL SCANNER LISTENER ACTIVE
+        </span>
+      </div>
+
+      <div style="text-align: center;">
+        <!-- Code Selector Buttons -->
+        <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 0.5rem;">
+          <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem; background: #1e293b; color: white;" onclick="displayTestBarcode('SPXMY0829104')">SPXMY0829104 (Shopee)</button>
+          <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem; background: #1e293b; color: white;" onclick="displayTestBarcode('JNT982341201')">JNT982341201 (J&T Paid)</button>
+          <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem; background: #1e293b; color: white;" onclick="displayTestBarcode('POS883719022')">POS883719022 (Pos Laju)</button>
+          <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem; background: #1e293b; color: white;" onclick="displayTestBarcode('B032110045')">Matric: B032110045</button>
+        </div>
+
+        <!-- Generated 1D Barcode Container -->
+        <div class="barcode-display-frame">
+          <div id="testBarcodeTarget">
+            <!-- 1D Barcode SVG rendered here -->
+          </div>
+          <div style="font-size: 0.7rem; color: #64748b; font-weight: 700; margin-top: 0.4rem;">
+            Code 39 Standard (ISO/IEC 16388) &bull; Universally readable by 1D Laser Guns
+          </div>
+        </div>
+
+        <!-- Simulation Buttons for testing without physical gun -->
+        <div style="display: flex; gap: 0.75rem; justify-content: center; margin-bottom: 1.5rem; flex-wrap: wrap;">
+          <button class="btn btn-primary" style="background: #4f46e5; font-size: 0.85rem;" onclick="simulateLaserScan()">
+            <span>⚡ Simulate Hardware Scanner Keystroke Burst</span>
+          </button>
+          <button class="btn btn-secondary" style="font-size: 0.85rem; background: #334155; color: white;" onclick="clearConsole()">
+            <span>Clear Console</span>
+          </button>
+        </div>
+
+        <!-- Scanner Live Console Log -->
+        <div style="text-align: left;">
+          <div style="font-size: 0.75rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; margin-bottom: 0.35rem;">
+            Hardware Scanner Detection Terminal Output:
+          </div>
+          <div id="scannerConsole" class="scanner-log-console">
+            [Ready] Hardware barcode scanner listener initialized. Listening for rapid HID keystrokes (< 65ms/char) ending with Enter...
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div style="max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <strong>UniParcel Demo &amp; 1D Barcode Testing Lab</strong> &bull; Flowchart &amp; Hardware Integration
+      </div>
+      <div>
+        <a href="index.html" style="color: var(--primary); text-decoration: none; font-weight: 700;">Back to Official Main Hub ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="shared-db.js"></script>
+  <script>
+    let activeTestBarcode = 'JNT982341201';
+
+    function displayTestBarcode(code) {
+      activeTestBarcode = code;
+      const target = document.getElementById('testBarcodeTarget');
+      if (target) {
+        target.innerHTML = generate1DBarcodeSVG(code, 360, 90);
+      }
+      logConsole(`Loaded barcode [${code}] onto screen. Ready to be scanned by handheld laser gun.`);
+    }
+
+    function logConsole(msg) {
+      const el = document.getElementById('scannerConsole');
+      if (el) {
+        const time = new Date().toLocaleTimeString();
+        el.innerHTML = `[${time}] ${msg}<br>` + el.innerHTML;
+      }
+    }
+
+    function clearConsole() {
+      document.getElementById('scannerConsole').innerHTML = '[Cleared] Listening for 1D barcode scanner hardware gun...';
+    }
+
+    function simulateLaserScan() {
+      if (window.labScanner) {
+        logConsole(`Simulating hardware scanner laser burst for code: ${activeTestBarcode}...`);
+        window.labScanner.simulateScan(activeTestBarcode);
+      }
+    }
+
+    function launchDualDemo() {
+      window.open('demo-student.html', '_blank');
+      setTimeout(() => {
+        window.open('demo-staff.html', '_blank');
+      }, 300);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      displayTestBarcode('JNT982341201');
+
+      // Global Hardware 1D Barcode Scanner integration
+      window.labScanner = new HardwareBarcodeScanner((code) => {
+        const parcel = SharedDB.findByQuery(code);
+        let statusText = parcel ? `Found parcel for ${parcel.studentName} (${parcel.shelfLocation}) - Status: ${parcel.status.toUpperCase()}` : 'Code not found in database.';
+        logConsole(`⚡ BARCODE SCAN DETECTED: [${code}] &rarr; ${statusText}`);
+        showAppToast(`1D Barcode Detected: ${code}!`, 'success');
+      });
+    });
+  </script>
+</body>
+</html>

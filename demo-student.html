@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniParcel - Student Portal [DEMO INSTANCE]</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .demo-strip-banner {
+      background: linear-gradient(90deg, #7c3aed, #4f46e5);
+      color: white;
+      padding: 0.45rem 1.5rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+  </style>
+</head>
+<body style="background: #f8fafc;">
+
+  <!-- Demo Instance Identifier Banner -->
+  <div class="demo-strip-banner">
+    <span>🧪 DEMO INSTANCE — For testing workflows, flowchart branches, and 1D barcode scanner integration</span>
+    <a href="demo.html" style="color: #fef08a; text-decoration: underline;">Open Demo Hub</a>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="top-navbar">
+    <div class="nav-container">
+      <div class="brand-wrapper" onclick="location.reload()">
+        <div class="brand-icon" style="background: linear-gradient(135deg, #7c3aed, #4f46e5);">🧪</div>
+        <div class="brand-text">
+          <h1>UniParcel <span class="brand-badge" style="background: #ede9fe; color: #6d28d9; border-color: #ddd6fe;">STUDENT DEMO</span></h1>
+          <p>Interactive Student Flowchart Testing Sandbox</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a href="demo-staff.html" target="_blank" class="btn-primary" style="padding: 0.5rem 0.85rem; font-size: 0.8rem; text-decoration: none; background: #059669;">
+          <span>🏢 Open Staff Demo ↗</span>
+        </a>
+        <a href="student.html" class="btn-secondary-nav" style="text-decoration: none;">
+          <span>🎓 Clean Student View</span>
+        </a>
+        <a href="demo.html" class="btn-secondary-nav" style="text-decoration: none;">
+          <span>🧪 Demo Lab</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flowchart Live Tracker -->
+  <section class="flowchart-tracker-bar">
+    <div class="tracker-container">
+      <div class="tracker-header">
+        <div class="tracker-title">
+          <span>Flowchart Step:</span>
+          <span id="demoStudentStepBadge" class="tracker-status-badge">
+            <span class="pulse-dot"></span> 1. Credentials Lookup
+          </span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--gray-500);">
+          Click quick test chips below to instantly navigate scenarios
+        </div>
+      </div>
+
+      <div class="tracker-steps">
+        <div class="step-node active" data-step="student_login"><span>1. Login</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="check_db"><span>2. Check DB</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="decision_ready"><span>3. Ready?</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="display_details"><span>4. Shelf & Fee</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="payment_screen"><span>5. Pay (RM1)</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="generate_qr"><span>6. 1D &amp; QR Ticket</span></div>
+        <span class="step-arrow">›</span>
+        <div class="step-node" data-step="status_completed"><span>7. Completed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Layout -->
+  <main class="main-content">
+    <div class="student-portal-grid">
+
+      <!-- Left Column: Search & Demo Chips -->
+      <div class="app-card">
+        <div class="card-header">
+          <div class="card-header-title">
+            <div class="card-icon" style="background: #ede9fe; color: #6d28d9;">🧪</div>
+            <div>
+              <h2>Student Demo Controller</h2>
+              <p>Simulate any flowchart decision branch</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <form id="demoStudentSearchForm" onsubmit="event.preventDefault(); DemoStudentApp.handleSearch();">
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="demoNameInput">Student Full Name</label>
+              <div class="input-with-icon">
+                <span class="input-icon">👤</span>
+                <input 
+                  type="text" 
+                  id="demoNameInput" 
+                  class="form-control" 
+                  placeholder="e.g. Ahmad bin Zulkifli"
+                  autocomplete="name"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="demoIdInput">Student ID (Matric No.)</label>
+              <div class="input-with-icon">
+                <span class="input-icon">🎓</span>
+                <input 
+                  type="text" 
+                  id="demoIdInput" 
+                  class="form-control" 
+                  placeholder="e.g. B032110045"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.85rem;">
+              <label class="form-label" for="demoTrackingInput">Tracking Number</label>
+              <div class="input-with-icon">
+                <span class="input-icon">📦</span>
+                <input 
+                  type="text" 
+                  id="demoTrackingInput" 
+                  class="form-control" 
+                  placeholder="e.g. SPXMY0829104, JNT982341201"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.15rem;">
+              <label class="form-label" for="demoPhoneInput">Phone Number</label>
+              <div class="input-with-icon">
+                <span class="input-icon">📱</span>
+                <input 
+                  type="tel" 
+                  id="demoPhoneInput" 
+                  class="form-control" 
+                  placeholder="e.g. 012-3456789"
+                  autocomplete="tel"
+                  required
+                >
+              </div>
+            </div>
+
+            <button type="submit" id="demoSearchBtn" class="btn btn-primary btn-block" style="background: linear-gradient(135deg, #7c3aed, #4f46e5);">
+              <span>🔍 Find Similar Tracking &amp; Verify</span>
+            </button>
+          </form>
+
+          <!-- Quick Demo Scenario Chips -->
+          <div class="demo-preset-section">
+            <div class="preset-title">
+              <span>⚡ One-Click Flowchart Scenarios</span>
+              <span style="font-weight: 500; font-size: 0.7rem; text-transform: none;">Click to test:</span>
+            </div>
+            <div class="preset-chips">
+              <button type="button" class="chip-btn" onclick="DemoStudentApp.quickFill('ready')">
+                <span class="chip-dot ready"></span>
+                <span>Ready for Pickup (SPXMY0829104)</span>
+              </button>
+              <button type="button" class="chip-btn" onclick="DemoStudentApp.quickFill('transit')">
+                <span class="chip-dot transit"></span>
+                <span>Not Available / In Transit (POS883719022)</span>
+              </button>
+              <button type="button" class="chip-btn" onclick="DemoStudentApp.quickFill('paid')">
+                <span class="chip-dot paid"></span>
+                <span>Paid &amp; 1D/QR Ticket (JNT982341201)</span>
+              </button>
+              <button type="button" class="chip-btn" onclick="DemoStudentApp.quickFill('completed')">
+                <span class="chip-dot completed"></span>
+                <span>Already Collected (NINJA5540192)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Flowchart Decision Guide -->
+          <div style="margin-top: 1.5rem; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 1rem; font-size: 0.775rem; color: var(--gray-600);">
+            <strong>Flowchart Verification Tips:</strong>
+            <ul style="padding-left: 1.2rem; line-height: 1.6; margin-top: 0.35rem;">
+              <li>Testing <strong>Failure Retry</strong>: In checkout, click *"Simulate Payment Failure"* to verify the green arrow loopback!</li>
+              <li>Testing <strong>1D Barcode</strong>: Once paid, the ticket displays a real Code 39 1D barcode readable by laser scanner guns.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Dynamic Demo Display -->
+      <div id="demoStudentMainDisplay">
+        <div style="background: white; border-radius: 18px; border: 1.5px dashed var(--gray-300); padding: 3.5rem 1.5rem; text-align: center; color: var(--gray-500);">
+          <div style="font-size: 3rem; margin-bottom: 0.75rem;">📦</div>
+          <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--gray-800); margin-bottom: 0.35rem;">
+            Demo Sandbox Ready
+          </h3>
+          <p style="font-size: 0.85rem; max-width: 380px; margin: 0 auto 1.25rem auto;">
+            Click one of the scenario chips on the left to simulate parcel pickup workflows and generate 1D barcodes.
+          </p>
+          <button class="btn btn-primary" style="background: #7c3aed;" onclick="DemoStudentApp.quickFill('ready')">
+            <span>Test "Ready for Pickup" Scenario</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Demo Payment Modal with Success & Failure Decision Simulator -->
+  <div id="demoPaymentModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><span>💳</span> Holding Fee Checkout [Demo Simulation]</h3>
+        <button class="modal-close-btn" onclick="DemoStudentApp.closePaymentModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="background: linear-gradient(135deg, #ede9fe, #dbeafe); border: 1.5px solid #c7d2fe; border-radius: var(--radius-md); padding: 1.15rem 1.25rem; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #4f46e5;">Campus Holding Fee</div>
+            <div style="font-size: 0.85rem; color: var(--gray-700);">UniParcel Pusat Mel Pickup</div>
+          </div>
+          <div style="font-size: 1.6rem; font-weight: 900; color: #4338ca;">RM 1.00</div>
+        </div>
+
+        <div class="payment-method-selector">
+          <div class="method-tab active" id="demoFpxTab" onclick="DemoStudentApp.selectPaymentTab('fpx')">
+            <div class="method-tab-icon">🏦</div>
+            <div class="method-tab-title">FPX Online Banking</div>
+          </div>
+          <div class="method-tab" id="demoEwalletTab" onclick="DemoStudentApp.selectPaymentTab('ewallet')">
+            <div class="method-tab-icon">📱</div>
+            <div class="method-tab-title">eWallet / QR</div>
+          </div>
+        </div>
+
+        <!-- Bank Options -->
+        <div id="demoFpxOptions" class="gateway-options-grid">
+          <div class="gateway-option selected" onclick="DemoStudentApp.selectBank('Maybank2u', this)">
+            <div class="gateway-icon" style="background: #fef08a; color: #854d0e;">M</div>
+            <div class="gateway-name">Maybank2u</div>
+          </div>
+          <div class="gateway-option" onclick="DemoStudentApp.selectBank('CIMB Clicks', this)">
+            <div class="gateway-icon" style="background: #fee2e2; color: #991b1b;">C</div>
+            <div class="gateway-name">CIMB Clicks</div>
+          </div>
+          <div class="gateway-option" onclick="DemoStudentApp.selectBank('Bank Islam', this)">
+            <div class="gateway-icon" style="background: #ecfdf5; color: #065f46;">B</div>
+            <div class="gateway-name">Bank Islam</div>
+          </div>
+          <div class="gateway-option" onclick="DemoStudentApp.selectBank('RHB Now', this)">
+            <div class="gateway-icon" style="background: #dbeafe; color: #1e40af;">R</div>
+            <div class="gateway-name">RHB Now</div>
+          </div>
+        </div>
+
+        <!-- eWallet Options -->
+        <div id="demoEwalletOptions" class="gateway-options-grid" style="display: none;">
+          <div class="gateway-option" onclick="DemoStudentApp.selectBank('Touch n Go eWallet', this)">
+            <div class="gateway-icon" style="background: #dbeafe; color: #0284c7;">T</div>
+            <div class="gateway-name">Touch 'n Go</div>
+          </div>
+          <div class="gateway-option" onclick="DemoStudentApp.selectBank('GrabPay', this)">
+            <div class="gateway-icon" style="background: #dcfce7; color: #15803d;">G</div>
+            <div class="gateway-name">GrabPay</div>
+          </div>
+          <div class="gateway-option" onclick="DemoStudentApp.selectBank('ShopeePay', this)">
+            <div class="gateway-icon" style="background: #ffedd5; color: #ea580c;">S</div>
+            <div class="gateway-name">ShopeePay</div>
+          </div>
+          <div class="gateway-option" onclick="DemoStudentApp.selectBank('DuitNow QR', this)">
+            <div class="gateway-icon" style="background: #fce7f3; color: #be185d;">D</div>
+            <div class="gateway-name">DuitNow QR</div>
+          </div>
+        </div>
+
+        <!-- Flowchart Simulation Callout -->
+        <div class="simulation-callout">
+          <div class="simulation-callout-header">
+            <span>⚖️</span> Flowchart Decision Simulator
+          </div>
+          <p>
+            Choose whether to simulate a successful payment or a failed payment to test the green loopback arrow:
+          </p>
+        </div>
+
+        <div class="payment-action-buttons">
+          <button id="demoPaySuccessBtn" class="btn btn-primary" style="background: #059669;" onclick="DemoStudentApp.processPayment(true)">
+            <span>✅ Simulate Success (RM 1.00)</span>
+          </button>
+          <button class="btn btn-danger-outline" onclick="DemoStudentApp.processPayment(false)">
+            <span>❌ Simulate Failure (Green Loop)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer>
+    <div style="max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <strong>UniParcel Student Portal [Demo Instance]</strong> &bull; Test Sandbox
+      </div>
+      <div>
+        <a href="demo-staff.html" target="_blank" style="color: #7c3aed; font-weight: 700; text-decoration: none;">
+          Open Staff Counter Demo ↗
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="shared-db.js"></script>
+  <script src="demo-student.js"></script>
+</body>
+</html>
