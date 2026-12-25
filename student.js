@@ -4,16 +4,18 @@
  */
 
 const StudentApp = {
+  API_URL: 'https://ranging-issue-unthawed.ngrok-free.dev/webhook-test/parcel-lookup',
   currentParcel: null,
   activeFlowStep: 'student_login',
   selectedPaymentType: 'fpx',
   selectedBank: 'Maybank2u',
 
   init() {
-    // Subscribe to cross-instance real-time updates from staff
-    SharedDB.subscribe(event => {
-      this.handleStoreEvent(event);
-    });
+    // Tell Telegram the Mini App is ready
+    if (window.Telegram?.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
 
     const urlParams = new URLSearchParams(window.location.search);
     const trackingParam = urlParams.get('tracking');
@@ -77,7 +79,7 @@ const StudentApp = {
     }
   },
 
-  handleSearch(overrideData = null) {
+async handleSearch(overrideData = null) {
     const nameInput = document.getElementById('studentNameInput');
     const idInput = document.getElementById('studentIdInput');
     const trackInput = document.getElementById('studentTrackingInput');
@@ -98,67 +100,59 @@ const StudentApp = {
     const searchBtn = document.getElementById('searchSubmitBtn');
     if (searchBtn) {
       searchBtn.disabled = true;
-      searchBtn.innerHTML = '<span>⏳ Searching Database for Similar Tracking...</span>';
+      searchBtn.innerHTML = '<span>⏳ Searching Pusat Mel Database...</span>';
     }
 
-    setTimeout(() => {
-      if (searchBtn) {
-        searchBtn.disabled = false;
-        searchBtn.innerHTML = '<span>🔍 Find &amp; Verify Parcel</span>';
-      }
+    try {
+      const res = await fetch(`${this.API_URL}?tracking=${encodeURIComponent(trackingNo)}`, {
+        headers: {
+          'ngrok-skip-browser-warning': 'true'
+        }
+      });
+      const data = await res.json();
 
-      // Query database for similar or exact tracking number
-      const matchResult = SharedDB.findSimilarTracking(trackingNo);
-
-      if (!matchResult) {
+      if (!data.found) {
         this.setFlowStep('decision_ready');
         UniSound.errorBuzz();
         this.renderNotAvailableView({
           trackingNo: trackingNo.toUpperCase(),
           studentName: name || 'Student',
           studentId: studentId || 'N/A',
-          notes: `No parcel found matching or similar to tracking number "${trackingNo}" in Pusat Mel database.`
+          notes: `No parcel found matching "${trackingNo}" in Pusat Mel database.`
         });
         return;
       }
 
-      let parcel = matchResult.parcel;
-
-      // Bind entered student credentials to the parcel record
-      const updates = {};
-      if (name) updates.studentName = name;
-      if (studentId) updates.studentId = studentId.toUpperCase();
-      if (phone) updates.phone = phone;
-
-      if (Object.keys(updates).length > 0) {
-        parcel = SharedDB.updateParcel(parcel.id, updates);
-      }
+      const parcel = {
+        ...data,
+        studentName: name || data.studentName,
+        studentId: studentId ? studentId.toUpperCase() : 'N/A',
+        phone: phone || 'N/A'
+      };
 
       this.currentParcel = parcel;
-      this.matchResult = matchResult;
-
       this.setFlowStep('decision_ready');
 
-      if (!matchResult.isExact) {
-        showAppToast(`Found matching parcel: ${parcel.trackingNo} (${matchResult.matchReason})`, 'info');
+      if (parcel.status === 'completed') {
+        this.setFlowStep('status_completed');
+        this.renderCompletedView(parcel);
+      } else if (parcel.status === 'paid_ready') {
+        this.setFlowStep('generate_qr');
+        this.renderQRTicketView(parcel);
+      } else {
+        this.setFlowStep('display_details');
+        UniSound.successChime();
+        this.renderDetailsView(parcel);
       }
-
-      setTimeout(() => {
-        if (parcel.status === 'not_available') {
-          this.renderNotAvailableView(parcel);
-        } else if (parcel.status === 'completed') {
-          this.setFlowStep('status_completed');
-          this.renderCompletedView(parcel);
-        } else if (parcel.status === 'paid_ready') {
-          this.setFlowStep('generate_qr');
-          this.renderQRTicketView(parcel);
-        } else {
-          this.setFlowStep('display_details');
-          UniSound.successChime();
-          this.renderDetailsView(parcel);
-        }
-      }, 350);
-    }, 450);
+    } catch (err) {
+      showAppToast('Unable to connect to Pusat Mel server. Please try again.', 'error');
+      UniSound.errorBuzz();
+    } finally {
+      if (searchBtn) {
+        searchBtn.disabled = false;
+        searchBtn.innerHTML = '<span>🔍 Find &amp; Verify Parcel</span>';
+      }
+    }
   },
 
   renderDetailsView(parcel) {
