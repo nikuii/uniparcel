@@ -1,21 +1,21 @@
 /**
  * UniParcel — Student Instance Controller
- * Clean production student self-service portal.
- *
- * Layout behaviour:
- *   - On load:   credentials panel is the only visible element (full-width, right area)
- *   - On result: result panel slides in from the left, credentials shift right
- *   - Mobile:    result appears above credentials (stacked)
+ * Connected to n8n Webhook + Telegram Mini App
  */
 
 const StudentApp = {
+  API_URL: 'https://ranging-issue-unthawed.ngrok-free.dev/webhook-test/parcel-lookup',
   currentParcel: null,
   activeFlowStep: 'student_login',
   selectedPaymentType: 'fpx',
   selectedBank: 'Maybank2u',
 
   init() {
-    SharedDB.subscribe(event => { this.handleStoreEvent(event); });
+    // Initialize Telegram Mini App
+    if (window.Telegram?.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
 
     const urlParams = new URLSearchParams(window.location.search);
     const trackingParam = urlParams.get('tracking');
@@ -25,7 +25,9 @@ const StudentApp = {
       this.handleSearch({ trackingNo: trackingParam });
     }
 
-    document.body.addEventListener('click', () => UniSound.init(), { once: true });
+    document.body.addEventListener('click', () => {
+      if (typeof UniSound !== 'undefined') UniSound.init();
+    }, { once: true });
   },
 
   // ── Show result area (triggers CSS slide-in animation) ─────────────────
@@ -38,24 +40,7 @@ const StudentApp = {
     if (panel) panel.style.display = 'block';
   },
 
-  // ── Cross-tab real-time event handler ──────────────────────────────────
-  handleStoreEvent(event) {
-    if (!this.currentParcel) return;
-    if (event.type === 'PARCEL_UPDATED' || event.type === 'CROSS_TAB_SYNC') {
-      const refreshed = SharedDB.getById(this.currentParcel.id);
-      if (refreshed) {
-        const prevStatus = this.currentParcel.status;
-        this.currentParcel = refreshed;
-        if (prevStatus !== 'completed' && refreshed.status === 'completed') {
-          UniSound.successChime();
-          showAppToast('Parcel handed over by Pusat Mel staff! Status: COMPLETED.', 'success');
-          this.renderCompletedView(refreshed);
-        }
-      }
-    }
-  },
-
-  handleSearch(overrideData = null) {
+  async handleSearch(overrideData = null) {
     const nameInput  = document.getElementById('studentNameInput');
     const trackInput = document.getElementById('studentTrackingInput');
 
@@ -64,7 +49,7 @@ const StudentApp = {
 
     if (!trackingNo) {
       showAppToast('Please enter your Tracking Number.', 'error');
-      UniSound.errorBuzz();
+      if (typeof UniSound !== 'undefined') UniSound.errorBuzz();
       return;
     }
 
@@ -74,7 +59,7 @@ const StudentApp = {
       searchBtn.innerHTML = '<span>⏳ Searching database...</span>';
     }
 
-    // Show a loading placeholder immediately so the panel opens
+    // Show loading placeholder immediately so the panel opens
     this.showResultPanel();
     const container = document.getElementById('studentMainDisplay');
     if (container) {
@@ -82,55 +67,69 @@ const StudentApp = {
         <div style="background:white;border-radius:20px;border:1px solid #e2e8f0;box-shadow:0 4px 12px rgba(0,0,0,.08);padding:3rem 1.5rem;text-align:center;color:#64748b;">
           <div style="font-size:2.5rem;margin-bottom:0.75rem;animation:spin 1s linear infinite;display:inline-block;">⏳</div>
           <p style="font-weight:700;color:#334155;">Searching Pusat Mel database…</p>
-          <p style="font-size:0.82rem;margin-top:0.25rem;">Looking for similar tracking numbers</p>
+          <p style="font-size:0.82rem;margin-top:0.25rem;">Checking live parcel records</p>
         </div>
         <style>@keyframes spin{to{transform:rotate(360deg);}}</style>`;
     }
 
-    setTimeout(() => {
-      if (searchBtn) {
-        searchBtn.disabled = false;
-        searchBtn.innerHTML = '<span>🔍 Find &amp; Verify Parcel</span>';
+    try {
+      const url = `${this.API_URL}?tracking=${encodeURIComponent(trackingNo)}&name=${encodeURIComponent(name)}`;
+      const res = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'ngrok-skip-browser-warning': 'true'
+        }
+      });
+
+      if (!res.ok) {
+        throw new Error(`Server returned HTTP ${res.status}`);
       }
 
-      const matchResult = SharedDB.findSimilarTracking(trackingNo);
+      const data = await res.json();
 
-      if (!matchResult) {
-        UniSound.errorBuzz();
+      if (!data.found) {
+        if (typeof UniSound !== 'undefined') UniSound.errorBuzz();
         this.renderNotAvailableView({
           trackingNo: trackingNo.toUpperCase(),
           studentName: name || 'Receiver',
-          notes: `No parcel found matching or similar to "${trackingNo}" in the Pusat Mel database. Please double-check your tracking number.`
+          notes: `No parcel found matching "${trackingNo}" in the Pusat Mel database. Please double-check your tracking number.`
         });
         return;
       }
 
-      let parcel = matchResult.parcel;
-
-      // Bind student name to parcel record
-      const updates = {};
-      if (name) updates.studentName = name;
-      if (Object.keys(updates).length > 0) parcel = SharedDB.updateParcel(parcel.id, updates);
+      const parcel = {
+        ...data,
+        studentName: name || data.studentName || 'Receiver',
+        holdingFee: typeof data.holdingFee === 'number' ? data.holdingFee : 1.00,
+        courier: data.courier || 'Pusat Mel'
+      };
 
       this.currentParcel = parcel;
 
-      if (!matchResult.isExact) {
-        showAppToast(`Found: ${parcel.trackingNo} (${matchResult.matchReason})`, 'info');
+      if (parcel.status === 'not_available') {
+        this.renderNotAvailableView(parcel);
+      } else if (parcel.status === 'completed') {
+        this.renderCompletedView(parcel);
+      } else if (parcel.status === 'paid_ready') {
+        this.renderQRTicketView(parcel);
+      } else {
+        if (typeof UniSound !== 'undefined') UniSound.successChime();
+        this.renderDetailsView(parcel);
       }
-
-      setTimeout(() => {
-        if (parcel.status === 'not_available') {
-          this.renderNotAvailableView(parcel);
-        } else if (parcel.status === 'completed') {
-          this.renderCompletedView(parcel);
-        } else if (parcel.status === 'paid_ready') {
-          this.renderQRTicketView(parcel);
-        } else {
-          UniSound.successChime();
-          this.renderDetailsView(parcel);
-        }
-      }, 350);
-    }, 480);
+    } catch (err) {
+      if (typeof UniSound !== 'undefined') UniSound.errorBuzz();
+      showAppToast('Unable to connect to Pusat Mel server.', 'error');
+      this.renderNotAvailableView({
+        trackingNo: trackingNo.toUpperCase(),
+        studentName: name || 'Receiver',
+        notes: 'Could not reach the server. Please make sure the n8n workflow is active/listening and try again.'
+      });
+    } finally {
+      if (searchBtn) {
+        searchBtn.disabled = false;
+        searchBtn.innerHTML = '<span>🔍 Find &amp; Verify Parcel</span>';
+      }
+    }
   },
 
   // ── Render: Parcel ready for pickup ────────────────────────────────────
@@ -167,7 +166,7 @@ const StudentApp = {
 
           <table class="detail-table">
             <tr><td>Receiver Name</td><td>${parcel.studentName}</td></tr>
-            <tr><td>Arrived</td><td>${parcel.arrivedAt || 'Recently'}</td></tr>
+            <tr><td>Payment Status</td><td>${parcel.paymentStatus || 'Unpaid'}</td></tr>
             <tr><td>Storage Center</td><td>Pusat Mel, Counter 1</td></tr>
           </table>
 
@@ -239,7 +238,7 @@ const StudentApp = {
           </div>
           <div style="text-align:right;">
             <div style="font-size:0.72rem;opacity:0.85;">Paid via</div>
-            <div style="font-weight:800;font-size:0.9rem;">${parcel.paymentMethod || 'Online Payment'}</div>
+            <div style="font-weight:800;font-size:0.9rem;">${parcel.paymentMethod || 'ToyyibPay / Online'}</div>
           </div>
         </div>
 
@@ -344,7 +343,7 @@ const StudentApp = {
 
     if (!success) {
       showAppToast('Payment failed. Please try again.', 'error');
-      UniSound.errorBuzz();
+      if (typeof UniSound !== 'undefined') UniSound.errorBuzz();
       return;
     }
 
@@ -352,19 +351,20 @@ const StudentApp = {
       ? `${this.selectedBank} (FPX)` : this.selectedBank;
     const now = new Date().toLocaleTimeString('en-MY',{hour:'2-digit',minute:'2-digit',hour12:true});
 
-    const updated = SharedDB.updateParcel(this.currentParcel.id, {
+    const updated = {
+      ...this.currentParcel,
       status: 'paid_ready',
+      paymentStatus: 'Paid',
       paidAt: `Today, ${now}`,
       paymentMethod: methodLabel
-    });
+    };
 
-    if (updated) {
-      this.currentParcel = updated;
-      UniSound.successChime();
-      showAppToast(`Payment confirmed via ${methodLabel}! Generating your pickup pass…`, 'success');
-      setTimeout(() => this.renderQRTicketView(updated), 600);
-    }
+    this.currentParcel = updated;
+    if (typeof UniSound !== 'undefined') UniSound.successChime();
+    showAppToast(`Payment confirmed via ${methodLabel}! Generating your pickup pass…`, 'success');
+    setTimeout(() => this.renderQRTicketView(updated), 600);
   }
 };
 
 document.addEventListener('DOMContentLoaded', () => StudentApp.init());
+```[cite: 10, 11]
