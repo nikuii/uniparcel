@@ -3,13 +3,340 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>UniParcel - Student Parcel Collection Portal</title>
+  <title>UniParcel - Parcel Collection Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ── Reset & Tokens ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary:        #2563eb;
+      --primary-dark:   #1d4ed8;
+      --primary-light:  #bfdbfe;
+      --success:        #16a34a;
+      --error:          #dc2626;
+      --gray-50:        #f8fafc;
+      --gray-100:       #f1f5f9;
+      --gray-200:       #e2e8f0;
+      --gray-300:       #cbd5e1;
+      --gray-400:       #94a3b8;
+      --gray-500:       #64748b;
+      --gray-600:       #475569;
+      --gray-700:       #334155;
+      --gray-800:       #1e293b;
+      --gray-900:       #0f172a;
+      --radius-sm:      6px;
+      --radius-md:      10px;
+      --radius-lg:      14px;
+      --radius-xl:      20px;
+      --radius-full:    9999px;
+      --shadow-sm:      0 1px 3px rgba(0,0,0,.06);
+      --shadow-md:      0 4px 12px rgba(0,0,0,.08);
+      --shadow-lg:      0 8px 24px rgba(0,0,0,.10);
+      --shadow-xl:      0 16px 40px rgba(0,0,0,.13);
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────────────── */
+    .top-navbar {
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-container {
+      max-width: 1280px; margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+    }
+    .brand-wrapper {
+      display: flex; align-items: center; gap: 0.65rem; cursor: pointer;
+    }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; color: white;
+    }
+    .brand-text h1 { font-size: 1.05rem; font-weight: 900; color: var(--gray-900); }
+    .brand-text p  { font-size: 0.72rem; color: var(--gray-500); font-weight: 500; }
+    .brand-badge {
+      font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-sm); border: 1px solid;
+      vertical-align: middle; margin-left: 0.35rem;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .btn-secondary-nav {
+      padding: 0.4rem 0.85rem; border-radius: var(--radius-full);
+      border: 1px solid var(--gray-200); background: white;
+      font-size: 0.78rem; font-weight: 700; color: var(--gray-700);
+      cursor: pointer; transition: all 0.2s; display: inline-flex;
+      align-items: center; gap: 0.35rem;
+    }
+    .btn-secondary-nav:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ── Main layout ────────────────────────────────────────────── */
+    .main-content {
+      max-width: 1280px; margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /*
+     * Portal grid: starts as single-column (credentials centred / full-width).
+     * When .has-result is added, it becomes 2-col: [result | credentials].
+     * On mobile, result stacks above credentials.
+     */
+    .student-portal-grid {
+      display: grid;
+      grid-template-columns: 1fr;          /* default: credentials only */
+      grid-template-areas: "creds";
+      gap: 1.5rem;
+      transition: grid-template-columns 0.45s ease;
+    }
+    .student-portal-grid.has-result {
+      grid-template-columns: 1fr 420px;    /* result left, creds right */
+      grid-template-areas: "result creds";
+    }
+
+    /* Place credential card always in "creds" area */
+    #credentialsCard    { grid-area: creds; }
+    /* Place result area always in "result" area (hidden until result arrives) */
+    #studentMainDisplay { grid-area: result; }
+
+    /* Hide result panel initially */
+    #studentMainDisplay {
+      display: none;
+    }
+    .student-portal-grid.has-result #studentMainDisplay {
+      display: block;
+      animation: slideInLeft 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-28px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Mobile: stack result ABOVE credentials */
+    @media (max-width: 768px) {
+      .student-portal-grid.has-result {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+          "result"
+          "creds";
+      }
+      .student-portal-grid.has-result #studentMainDisplay {
+        animation: slideInDown 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes slideInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+    }
+
+    /* ── App Card ───────────────────────────────────────────────── */
+    .app-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--gray-100);
+      background: var(--gray-50);
+    }
+    .card-header-title {
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .card-icon {
+      width: 38px; height: 38px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .card-header-title h2 { font-size: 1rem; font-weight: 800; color: var(--gray-900); }
+    .card-header-title p  { font-size: 0.78rem; color: var(--gray-500); }
+    .card-body { padding: 1.35rem 1.5rem; }
+
+    /* ── Form controls ──────────────────────────────────────────── */
+    .form-label {
+      display: block; font-size: 0.8rem; font-weight: 700;
+      color: var(--gray-700); margin-bottom: 0.35rem;
+    }
+    .input-with-icon { position: relative; }
+    .input-icon {
+      position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; pointer-events: none;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.72rem 0.9rem 0.72rem 2.4rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      font-family: inherit; font-size: 0.9rem; color: var(--gray-900);
+      background: white; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+
+    /* ── Buttons ────────────────────────────────────────────────── */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.65rem 1.25rem; border-radius: var(--radius-md); font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all 0.2s; border: none; }
+    .btn-primary  { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn-secondary { background: var(--gray-100); color: var(--gray-700); border: 1px solid var(--gray-200); }
+    .btn-secondary:hover { background: var(--gray-200); }
+    .btn-block { width: 100%; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; }
+
+    /* ── Parcel result card ─────────────────────────────────────── */
+    .parcel-result-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .parcel-banner {
+      padding: 1.25rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      color: white;
+    }
+    .banner-ready        { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); }
+    .banner-not-ready    { background: linear-gradient(135deg, #92400e, #78350f); }
+    .banner-paid         { background: linear-gradient(135deg, #065f46, #064e3b); }
+    .banner-completed    { background: linear-gradient(135deg, #374151, #1f2937); }
+    .status-badge-mini {
+      font-size: 0.65rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 0.2rem 0.6rem;
+      background: rgba(255,255,255,0.2); border-radius: var(--radius-full);
+    }
+
+    /* Shelf highlight */
+    .shelf-location-highlight {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 2px solid var(--primary-light);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .shelf-code-label { font-size: 0.7rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.25rem; }
+    .shelf-code-display { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 900; color: var(--gray-900); }
+    .shelf-instruction { font-size: 0.72rem; color: var(--gray-500); margin-top: 0.2rem; }
+
+    /* Fee card */
+    .fee-highlight-card {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--gray-50); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .fee-info h4 { font-size: 0.82rem; font-weight: 800; color: var(--gray-900); }
+    .fee-info p  { font-size: 0.72rem; color: var(--gray-500); }
+    .fee-amount  { font-size: 1.35rem; font-weight: 900; color: var(--primary); }
+
+    /* Detail table */
+    .detail-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-bottom: 1rem; }
+    .detail-table td { padding: 0.45rem 0; border-bottom: 1px solid var(--gray-100); }
+    .detail-table td:first-child { color: var(--gray-500); font-weight: 600; width: 40%; }
+    .detail-table td:last-child  { color: var(--gray-900); font-weight: 700; text-align: right; }
+
+    /* ── Ticket / QR pass ───────────────────────────────────────── */
+    .ticket-wrapper {
+      border-radius: var(--radius-xl); border: 2px solid var(--gray-200);
+      overflow: hidden; background: white; box-shadow: var(--shadow-lg);
+    }
+    .ticket-header {
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: white; padding: 1rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .ticket-body { padding: 1.25rem; }
+    .ticket-codes-row {
+      display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .ticket-qr-block { text-align: center; }
+    .ticket-qr-label { font-size: 0.65rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; margin-bottom: 0.25rem; }
+    .ticket-1d-block { flex: 1; min-width: 180px; text-align: center; }
+
+    /* ── Toast ──────────────────────────────────────────────────── */
+    .toast-container {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      display: flex; flex-direction: column; gap: 0.5rem; z-index: 9999;
+    }
+    .toast {
+      background: white; border-radius: var(--radius-lg);
+      padding: 0.85rem 1.1rem; box-shadow: var(--shadow-xl);
+      border-left: 4px solid var(--primary);
+      display: flex; align-items: center; gap: 0.65rem;
+      font-size: 0.82rem; font-weight: 600; max-width: 340px;
+      animation: toastIn 0.3s ease;
+    }
+    .toast.success { border-color: var(--success); }
+    .toast.error   { border-color: var(--error); }
+    @keyframes toastIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+
+    /* ── Modal ──────────────────────────────────────────────────── */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15,23,42,0.55); backdrop-filter: blur(4px);
+      z-index: 1000; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: white; border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl); width: 100%; max-width: 480px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-header {
+      padding: 1.15rem 1.5rem;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+    .modal-close-btn { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--gray-500); padding: 0.2rem; }
+    .modal-body { padding: 1.35rem 1.5rem; }
+
+    /* Payment selectors */
+    .payment-method-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem; }
+    .method-tab {
+      padding: 0.65rem; border-radius: var(--radius-md);
+      border: 1.5px solid var(--gray-200); background: var(--gray-50);
+      text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .method-tab.active { border-color: var(--primary); background: #eff6ff; }
+    .method-tab-icon  { font-size: 1.35rem; margin-bottom: 0.2rem; }
+    .method-tab-title { font-size: 0.75rem; font-weight: 700; }
+    .gateway-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .gateway-option {
+      padding: 0.65rem; border-radius: var(--radius-md);
+      border: 1.5px solid var(--gray-200); background: white;
+      text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .gateway-option.selected { border-color: var(--primary); background: #eff6ff; }
+    .gateway-option:hover    { border-color: var(--primary); }
+    .gateway-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 800; margin: 0 auto 0.3rem; }
+    .gateway-name { font-size: 0.72rem; font-weight: 700; color: var(--gray-700); }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    footer {
+      background: var(--gray-800); color: var(--gray-400);
+      padding: 1.25rem 1.5rem; font-size: 0.78rem; margin-top: 3rem;
+    }
+  </style>
 </head>
-<body style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);">
+<body>
 
   <!-- ========================================================================
        Student Portal Top Navigation
@@ -19,17 +346,14 @@
       <div class="brand-wrapper" onclick="location.reload()">
         <div class="brand-icon" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">🎓</div>
         <div class="brand-text">
-          <h1>UniParcel <span class="brand-badge" style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;">STUDENT PORTAL</span></h1>
-          <p>Pusat Mel Universiti &bull; Self-Service Parcel Hub</p>
+          <h1>UniParcel <span class="brand-badge" style="background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe;">PARCEL PORTAL</span></h1>
+          <p>Pusat Mel Universiti • Self-Service Parcel Hub</p>
         </div>
       </div>
 
       <div class="nav-actions">
         <a href="staff.html" target="_blank" class="btn-secondary-nav" style="text-decoration: none;">
           <span>🏢 Staff Portal ↗</span>
-        </a>
-        <a href="demo.html" class="btn-secondary-nav" style="text-decoration: none; border-color: #818cf8; color: #4338ca;">
-          <span>🧪 Demo Lab</span>
         </a>
         <a href="index.html" class="btn-secondary-nav" style="text-decoration: none;">
           <span>🏠 Main Hub</span>
@@ -39,66 +363,44 @@
   </header>
 
   <!-- ========================================================================
-       Clean Stepper / Progress Bar
-       ======================================================================== -->
-  <section class="flowchart-tracker-bar">
-    <div class="tracker-container">
-      <div class="tracker-header">
-        <div class="tracker-title">
-          <span>Pickup Process:</span>
-          <span id="studentStepBadge" class="tracker-status-badge">
-            <span class="pulse-dot"></span> 1. Credentials Lookup
-          </span>
-        </div>
-        <div style="font-size: 0.75rem; color: var(--gray-500);">
-          Pusat Mel Counter 1 &bull; Hours: 8:30 AM – 5:00 PM
-        </div>
-      </div>
-
-      <div class="tracker-steps">
-        <div class="step-node active" data-step="student_login"><span>1. Lookup Parcel</span></div>
-        <span class="step-arrow">›</span>
-        <div class="step-node" data-step="check_db"><span>2. Check Status</span></div>
-        <span class="step-arrow">›</span>
-        <div class="step-node" data-step="display_details"><span>3. Shelf &amp; Fee</span></div>
-        <span class="step-arrow">›</span>
-        <div class="step-node" data-step="payment_screen"><span>4. Payment</span></div>
-        <span class="step-arrow">›</span>
-        <div class="step-node" data-step="generate_qr"><span>5. Digital QR Pass</span></div>
-        <span class="step-arrow">›</span>
-        <div class="step-node" data-step="status_completed"><span>6. Collected</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================================
        Main Content Layout
+       Starts: credentials panel full-width on right (centered)
+       After search: result panel slides in from left, credentials shift right
        ======================================================================== -->
   <main class="main-content">
-    <div class="student-portal-grid">
+    <div class="student-portal-grid" id="studentPortalGrid">
 
-      <!-- Left Column: Student Login / Credentials Lookup -->
-      <div class="app-card">
+      <!-- ── RESULT PANEL (hidden until search completes, then fills left) ── -->
+      <div id="studentMainDisplay">
+        <!-- Content injected by student.js -->
+      </div>
+
+      <!-- ── CREDENTIALS PANEL (always on right / top) ─────────────────── -->
+      <div class="app-card" id="credentialsCard">
         <div class="card-header">
           <div class="card-header-title">
             <div class="card-icon" style="background: #eff6ff; color: #1d4ed8;">🔑</div>
             <div>
               <h2>Parcel Lookup</h2>
-              <p>Search using your student details</p>
+              <p>Search using your parcel details</p>
             </div>
           </div>
         </div>
 
         <div class="card-body">
           <form id="studentSearchForm" onsubmit="event.preventDefault(); StudentApp.handleSearch();">
-            <div class="form-group" style="margin-bottom: 0.85rem;">
-              <label class="form-label" for="studentNameInput">Student Full Name</label>
+            <div class="form-group" style="margin-bottom: 0.95rem;">
+              <label class="form-label" for="studentNameInput">Receiver Name</label>
+              <div style="margin-bottom: 0.45rem; background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 0.45rem 0.7rem; font-size: 0.78rem; font-weight: 800; color: #92400e; display: flex; align-items: center; gap: 0.4rem;">
+                <span>⚠️</span>
+                <span>Please enter the exact name as printed on the parcel.</span>
+              </div>
               <div class="input-with-icon">
                 <span class="input-icon">👤</span>
-                <input 
-                  type="text" 
-                  id="studentNameInput" 
-                  class="form-control" 
+                <input
+                  type="text"
+                  id="studentNameInput"
+                  class="form-control"
                   placeholder="e.g. Ahmad bin Zulkifli"
                   autocomplete="name"
                   required
@@ -106,46 +408,16 @@
               </div>
             </div>
 
-            <div class="form-group" style="margin-bottom: 0.85rem;">
-              <label class="form-label" for="studentIdInput">Student ID (Matric No.)</label>
-              <div class="input-with-icon">
-                <span class="input-icon">🎓</span>
-                <input 
-                  type="text" 
-                  id="studentIdInput" 
-                  class="form-control" 
-                  placeholder="e.g. 2026123456"
-                  autocomplete="off"
-                  required
-                >
-              </div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 0.85rem;">
+            <div class="form-group" style="margin-bottom: 1.15rem;">
               <label class="form-label" for="studentTrackingInput">Tracking Number</label>
               <div class="input-with-icon">
                 <span class="input-icon">📦</span>
-                <input 
-                  type="text" 
-                  id="studentTrackingInput" 
-                  class="form-control" 
+                <input
+                  type="text"
+                  id="studentTrackingInput"
+                  class="form-control"
                   placeholder="e.g. SPXMY0829104, JNT982341201"
                   autocomplete="off"
-                  required
-                >
-              </div>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 1.15rem;">
-              <label class="form-label" for="studentPhoneInput">Phone Number</label>
-              <div class="input-with-icon">
-                <span class="input-icon">📱</span>
-                <input 
-                  type="tel" 
-                  id="studentPhoneInput" 
-                  class="form-control" 
-                  placeholder="e.g. 012-3456789"
-                  autocomplete="tel"
                   required
                 >
               </div>
@@ -162,26 +434,13 @@
               <span>ℹ️</span> How Campus Collection Works:
             </div>
             <ol style="padding-left: 1.25rem; line-height: 1.65;">
-              <li>Enter your <strong>Full Name</strong>, <strong>Student ID (Matric No.)</strong>, <strong>Tracking Number</strong>, and <strong>Phone Number</strong>.</li>
+              <li>Enter your <strong>Receiver Name</strong> (exact name on the parcel) and <strong>Tracking Number</strong>.</li>
               <li>The system searches and automatically finds <strong>exact or similar tracking numbers</strong> in the Pusat Mel database.</li>
               <li>When your parcel is ready, view your <strong>Assigned Shelf Location Code</strong>.</li>
               <li>Settle the standard university holding fee (<strong>RM 1.00</strong>) via FPX Online Banking or Touch 'n Go eWallet.</li>
-              <li>Receive your <strong>Dynamic Pick-Up Pass (Code 39 1D Barcode &amp; QR)</strong> and present it at Counter 1 to collect your package.</li>
+              <li>Receive your <strong>Dynamic Pick-Up Pass</strong> and present it at Counter 1 to collect your package.</li>
             </ol>
           </div>
-        </div>
-      </div>
-
-      <!-- Right Column: Dynamic Student Display -->
-      <div id="studentMainDisplay">
-        <div style="background: white; border-radius: 18px; border: 1.5px dashed var(--gray-300); padding: 3.5rem 1.5rem; text-align: center; color: var(--gray-500);">
-          <div style="font-size: 3rem; margin-bottom: 0.75rem;">📦</div>
-          <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--gray-800); margin-bottom: 0.35rem;">
-            Ready to Check Your Parcel
-          </h3>
-          <p style="font-size: 0.85rem; max-width: 420px; margin: 0 auto; line-height: 1.5;">
-            Enter your <strong>Name</strong>, <strong>Student ID</strong>, <strong>Tracking Number</strong>, and <strong>Phone Number</strong> on the left. The system will search for your parcel and match similar tracking numbers in the database.
-          </p>
         </div>
       </div>
 
@@ -275,10 +534,10 @@
   <footer>
     <div style="max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
       <div>
-        <strong>UniParcel Student Portal</strong> &bull; Pusat Mel Universiti
+        <strong>UniParcel Portal</strong> &bull; Pusat Mel Universiti
       </div>
       <div>
-        <a href="staff.html" target="_blank" style="color: var(--primary); font-weight: 700; text-decoration: none;">
+        <a href="staff.html" target="_blank" style="color: #93c5fd; font-weight: 700; text-decoration: none;">
           Pusat Mel Staff Counter ↗
         </a>
       </div>
