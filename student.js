@@ -367,4 +367,3 @@ const StudentApp = {
 };
 
 document.addEventListener('DOMContentLoaded', () => StudentApp.init());
-```[cite: 10, 11]
