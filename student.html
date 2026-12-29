@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <style>
     /* ── Reset & Tokens ─────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -221,37 +222,11 @@
     .shelf-code-display { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 900; color: var(--gray-900); }
     .shelf-instruction { font-size: 0.72rem; color: var(--gray-500); margin-top: 0.2rem; }
 
-    .fee-highlight-card {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--gray-50); border: 1px solid var(--gray-200);
-      border-radius: var(--radius-md); padding: 0.9rem 1rem;
-      margin-bottom: 1rem;
-    }
-    .fee-info h4 { font-size: 0.82rem; font-weight: 800; color: var(--gray-900); }
-    .fee-info p  { font-size: 0.72rem; color: var(--gray-500); }
-    .fee-amount  { font-size: 1.35rem; font-weight: 900; color: var(--primary); }
-
     .detail-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-bottom: 1rem; }
     .detail-table td { padding: 0.45rem 0; border-bottom: 1px solid var(--gray-100); }
     .detail-table td:first-child { color: var(--gray-500); font-weight: 600; width: 40%; }
     .detail-table td:last-child  { color: var(--gray-900); font-weight: 700; text-align: right; }
 
-    /* ── Ticket / QR pass ───────────────────────────────────────── */
-    .ticket-wrapper {
-      border-radius: var(--radius-xl); border: 2px solid var(--gray-200);
-      overflow: hidden; background: white; box-shadow: var(--shadow-lg);
-    }
-    .ticket-header {
-      background: linear-gradient(135deg, #065f46, #047857);
-      color: white; padding: 1rem 1.25rem;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .ticket-body { padding: 1.25rem; }
-    .ticket-codes-row {
-      display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-    .ticket-qr-block { text-align: center; }
     .ticket-qr-label { font-size: 0.65rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; margin-bottom: 0.25rem; }
     .ticket-1d-block { flex: 1; min-width: 180px; text-align: center; }
 
@@ -406,9 +381,9 @@
             <ol style="padding-left: 1.25rem; line-height: 1.65;">
               <li>Enter your <strong>Receiver Name</strong> (exact name on the parcel) and <strong>Tracking Number</strong>.</li>
               <li>The system searches the live Pusat Mel database for your parcel.</li>
-              <li>When your parcel is ready, view your <strong>Assigned Shelf Location Code</strong>.</li>
+              <li>When your parcel is ready, view your <strong>Assigned Shelf Location Code</strong> and <strong>Parcel Number</strong>.</li>
               <li>Settle the standard university holding fee (<strong>RM 1.00</strong>) via FPX Online Banking or Touch 'n Go eWallet.</li>
-              <li>Receive your <strong>Dynamic Pick-Up Pass</strong> and present it at Counter 1 to collect your package.</li>
+              <li>Present your <strong>1D Barcode Pass</strong> at Counter 1 to collect your package.</li>
             </ol>
           </div>
         </div>
@@ -509,7 +484,137 @@
     </div>
   </footer>
 
-  <script src="shared-db.js"></script>
-  <script src="student.js"></script>
+  <script>
+    const N8N_LOOKUP_URL = 'https://uniparcel.ovsweb.com/webhook/student-lookup';
+
+    const StudentApp = {
+      currentParcel: null,
+      selectedTab: 'fpx',
+      selectedBank: 'Maybank2u',
+
+      async handleSearch() {
+        const nameInput = document.getElementById('studentNameInput').value.trim();
+        const trackingInput = document.getElementById('studentTrackingInput').value.trim().toUpperCase();
+        const btn = document.getElementById('searchSubmitBtn');
+
+        if (!nameInput || !trackingInput) return;
+
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳ Searching database...</span>';
+
+        try {
+          const res = await fetch(N8N_LOOKUP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              receiverName: nameInput,
+              trackingNumber: trackingInput
+            })
+          });
+
+          const data = await res.json();
+
+          if (!data.found) {
+            this.showToast('Parcel not found. Please check your name and tracking number.', 'error');
+            document.getElementById('studentPortalGrid').classList.remove('has-result');
+            return;
+          }
+
+          this.currentParcel = data;
+          this.renderResult(data);
+          document.getElementById('studentPortalGrid').classList.add('has-result');
+          this.showToast('Parcel verified!', 'success');
+        } catch (err) {
+          console.error(err);
+          this.showToast('Could not connect to UniParcel server. Check n8n workflow status.', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<span>🔍 Find &amp; Verify Parcel</span>';
+        }
+      },
+
+      renderResult(p) {
+        const container = document.getElementById('studentMainDisplay');
+        const isCollected = (p.collectionStatus || '').toLowerCase() === 'collected';
+
+        container.innerHTML = `
+          <div class="parcel-result-card">
+            <div class="parcel-banner ${isCollected ? 'banner-completed' : 'banner-ready'}">
+              <div>
+                <div style="font-size:0.75rem; opacity:0.85;">Tracking Number</div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:1.1rem; font-weight:800;">${p.trackingNumber}</div>
+              </div>
+              <span class="status-badge-mini">${p.collectionStatus || 'Pending'}</span>
+            </div>
+
+            <div class="card-body">
+              <div class="shelf-location-highlight">
+                <div class="shelf-code-label">Shelf No / Parcel No</div>
+                <div class="shelf-code-display">${p.shelfNo || '-'} / ${p.parcelNo || '-'}</div>
+                <div class="shelf-instruction">Show this barcode pass at Counter 1 to collect your parcel</div>
+              </div>
+
+              <table class="detail-table">
+                <tr><td>Receiver Name</td><td>${p.receiverName || '-'}</td></tr>
+                <tr><td>Shelf No</td><td>${p.shelfNo || '-'}</td></tr>
+                <tr><td>Parcel No</td><td>${p.parcelNo || '-'}</td></tr>
+                <tr><td>Status</td><td>${p.collectionStatus || 'Pending'}</td></tr>
+              </table>
+
+              <div class="ticket-1d-block" style="margin: 1rem 0;">
+                <div class="ticket-qr-label">Scan 1D Barcode at Counter</div>
+                <svg id="barcode"></svg>
+              </div>
+
+              ${!isCollected ? `
+                <button class="btn btn-primary btn-block" onclick="StudentApp.openPaymentModal()">
+                  💳 Pay Holding Fee (RM 1.00)
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+
+        JsBarcode('#barcode', p.trackingNumber, {
+          format: 'CODE128',
+          lineColor: '#0f172a',
+          width: 2,
+          height: 75,
+          displayValue: true
+        });
+      },
+
+      openPaymentModal() {
+        document.getElementById('studentPaymentModal').classList.add('open');
+      },
+      closePaymentModal() {
+        document.getElementById('studentPaymentModal').classList.remove('open');
+      },
+      selectPaymentTab(tab) {
+        this.selectedTab = tab;
+        document.getElementById('fpxTabBtn').classList.toggle('active', tab === 'fpx');
+        document.getElementById('ewalletTabBtn').classList.toggle('active', tab === 'ewallet');
+        document.getElementById('fpxBankOptions').style.display = tab === 'fpx' ? 'grid' : 'none';
+        document.getElementById('ewalletOptions').style.display = tab === 'ewallet' ? 'grid' : 'none';
+      },
+      selectBank(name, el) {
+        this.selectedBank = name;
+        document.querySelectorAll('.gateway-option').forEach(opt => opt.classList.remove('selected'));
+        el.classList.add('selected');
+      },
+      processPayment() {
+        this.closePaymentModal();
+        this.showToast(`Payment confirmed via ${this.selectedBank}!`, 'success');
+      },
+      showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.innerHTML = `<span>${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3500);
+      }
+    };
+  </script>
 </body>
 </html>
