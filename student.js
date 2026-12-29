@@ -4,7 +4,7 @@
  */
 
 const StudentApp = {
-  API_URL: 'https://ranging-issue-unthawed.ngrok-free.dev/webhook-test/parcel-lookup',
+  API_URL: 'https://uniparcel.ovsweb.com/webhook-test/student-lookup',
   currentParcel: null,
   activeFlowStep: 'student_login',
   selectedPaymentType: 'fpx',
