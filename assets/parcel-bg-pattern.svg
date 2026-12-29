@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <g stroke="#5b189a" stroke-opacity="0.22" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+
+    <!-- 1. Taped Sealed Box (top-left) -->
+    <g transform="translate(22, 18)">
+      <polygon points="0,16 28,2 56,16 28,30" fill="#ede9fe" fill-opacity="0.75"/>
+      <polygon points="0,16 28,30 28,60 0,46" fill="#ddd6fe" fill-opacity="0.75"/>
+      <polygon points="28,30 56,16 56,46 28,60" fill="#e9d5ff" fill-opacity="0.75"/>
+      <!-- Gold tape -->
+      <polygon points="10,11 19,6.5 47,20.5 38,25" fill="#f5b800" fill-opacity="0.35" stroke="none"/>
+      <polygon points="38,25 47,20.5 47,33 38,37.5" fill="#f5b800" fill-opacity="0.45" stroke="#5b189a" stroke-opacity="0.18"/>
+      <polygon points="0,16 28,2 56,16 28,30" fill="none"/>
+      <polygon points="0,16 28,30 28,60 0,46" fill="none"/>
+      <polygon points="28,30 56,16 56,46 28,60" fill="none"/>
+    </g>
+
+    <!-- 2. Open-Flap Box (top-right) -->
+    <g transform="translate(182, 14)">
+      <!-- Back flaps -->
+      <polygon points="12,18 36,6 30,-2 6,10" fill="#f3e8ff" fill-opacity="0.8"/>
+      <polygon points="36,6 60,18 68,10 44,-2" fill="#ede9fe" fill-opacity="0.8"/>
+      <!-- Interior -->
+      <polygon points="12,18 36,6 60,18 36,30" fill="#c4b5fd" fill-opacity="0.45"/>
+      <!-- Body -->
+      <polygon points="12,18 36,30 36,56 12,44" fill="#ddd6fe" fill-opacity="0.75"/>
+      <polygon points="36,30 60,18 60,44 36,56" fill="#e9d5ff" fill-opacity="0.75"/>
+      <!-- Front flaps -->
+      <polygon points="12,18 36,30 26,38 2,26" fill="#faf5ff" fill-opacity="0.85"/>
+      <polygon points="36,30 60,18 70,26 46,38" fill="#f3e8ff" fill-opacity="0.85"/>
+    </g>
+
+    <!-- 3. Box with Arrows ↑↑ (middle-left) -->
+    <g transform="translate(96, 102)">
+      <polygon points="0,14 26,2 52,14 26,26" fill="#f3e8ff" fill-opacity="0.8"/>
+      <polygon points="0,14 26,26 26,54 0,42" fill="#ddd6fe" fill-opacity="0.75"/>
+      <polygon points="26,26 52,14 52,42 26,54" fill="#e9d5ff" fill-opacity="0.75"/>
+      <!-- Gold tape strip -->
+      <polygon points="9,9.5 17,6 43,18 35,21.5" fill="#f5b800" fill-opacity="0.35" stroke="none"/>
+      <!-- Up arrows on side -->
+      <path d="M35,44 L35,34 M32,37 L35,34 L38,37" fill="none" stroke="#5b189a" stroke-opacity="0.28"/>
+      <path d="M44,40 L44,30 M41,33 L44,30 L47,33" fill="none" stroke="#5b189a" stroke-opacity="0.28"/>
+    </g>
+
+    <!-- 4. Lidded Box (middle-right) -->
+    <g transform="translate(232, 112)">
+      <polygon points="0,12 24,0 48,12 24,24" fill="#f3e8ff" fill-opacity="0.85"/>
+      <polygon points="0,12 24,24 24,31 0,19" fill="#ddd6fe" fill-opacity="0.85"/>
+      <polygon points="24,24 48,12 48,19 24,31" fill="#e9d5ff" fill-opacity="0.85"/>
+      <polygon points="3,20.5 24,31 24,52 3,41.5" fill="#ddd6fe" fill-opacity="0.7"/>
+      <polygon points="24,31 45,20.5 45,41.5 24,52" fill="#e9d5ff" fill-opacity="0.7"/>
+    </g>
+
+    <!-- 5. Hinged Open-Lid Box (bottom-left) -->
+    <g transform="translate(18, 198)">
+      <!-- Open lid tilted -->
+      <polygon points="4,16 30,3 44,-8 18,5" fill="#f3e8ff" fill-opacity="0.85"/>
+      <polygon points="4,16 18,5 18,10 4,21" fill="#ddd6fe" fill-opacity="0.8"/>
+      <!-- Interior -->
+      <polygon points="4,16 30,3 54,15 28,28" fill="#c4b5fd" fill-opacity="0.4"/>
+      <!-- Base -->
+      <polygon points="4,16 28,28 28,54 4,42" fill="#ddd6fe" fill-opacity="0.75"/>
+      <polygon points="28,28 54,15 54,41 28,54" fill="#e9d5ff" fill-opacity="0.75"/>
+      <!-- Handle cutout -->
+      <rect x="12" y="30" width="8" height="3.5" rx="1.5" transform="skewY(26)" fill="#5b189a" fill-opacity="0.18"/>
+    </g>
+
+    <!-- 6. Taped Sealed Box (bottom-center) -->
+    <g transform="translate(132, 224)">
+      <polygon points="0,15 26,2 52,15 26,28" fill="#ede9fe" fill-opacity="0.75"/>
+      <polygon points="0,15 26,28 26,56 0,43" fill="#ddd6fe" fill-opacity="0.75"/>
+      <polygon points="26,28 52,15 52,43 26,56" fill="#e9d5ff" fill-opacity="0.75"/>
+      <polygon points="9,10.5 17,6.5 43,19.5 35,23.5" fill="#f5b800" fill-opacity="0.35" stroke="none"/>
+      <polygon points="35,23.5 43,19.5 43,31 35,35" fill="#f5b800" fill-opacity="0.45" stroke="#5b189a" stroke-opacity="0.18"/>
+      <polygon points="0,15 26,2 52,15 26,28" fill="none"/>
+      <polygon points="0,15 26,28 26,56 0,43" fill="none"/>
+      <polygon points="26,28 52,15 52,43 26,56" fill="none"/>
+    </g>
+
+    <!-- 7. Open-Flap Box (bottom-right) -->
+    <g transform="translate(230, 214)">
+      <polygon points="10,16 32,5 26,-2 4,9" fill="#f3e8ff" fill-opacity="0.8"/>
+      <polygon points="32,5 54,16 61,9 39,-2" fill="#ede9fe" fill-opacity="0.8"/>
+      <polygon points="10,16 32,5 54,16 32,27" fill="#c4b5fd" fill-opacity="0.45"/>
+      <polygon points="10,16 32,27 32,51 10,40" fill="#ddd6fe" fill-opacity="0.75"/>
+      <polygon points="32,27 54,16 54,40 32,51" fill="#e9d5ff" fill-opacity="0.75"/>
+      <polygon points="10,16 32,27 23,34 1,23" fill="#faf5ff" fill-opacity="0.85"/>
+      <polygon points="32,27 54,16 63,23 41,34" fill="#f3e8ff" fill-opacity="0.85"/>
+    </g>
+
+    <!-- 8. Small Lidded Box (top-center filler) -->
+    <g transform="translate(106, 12)">
+      <polygon points="0,10 20,0 40,10 20,20" fill="#f3e8ff" fill-opacity="0.8"/>
+      <polygon points="0,10 20,20 20,26 0,16" fill="#ddd6fe" fill-opacity="0.8"/>
+      <polygon points="20,20 40,10 40,16 20,26" fill="#e9d5ff" fill-opacity="0.8"/>
+      <polygon points="2,17 20,26 20,44 2,35" fill="#ddd6fe" fill-opacity="0.7"/>
+      <polygon points="20,26 38,17 38,35 20,44" fill="#e9d5ff" fill-opacity="0.7"/>
+    </g>
+
+    <!-- 9. Small Arrow Box (mid-left filler) -->
+    <g transform="translate(14, 108)">
+      <polygon points="0,12 22,1 44,12 22,23" fill="#ede9fe" fill-opacity="0.75"/>
+      <polygon points="0,12 22,23 22,46 0,35" fill="#ddd6fe" fill-opacity="0.75"/>
+      <polygon points="22,23 44,12 44,35 22,46" fill="#e9d5ff" fill-opacity="0.75"/>
+      <path d="M29,38 L29,29 M26.5,31.5 L29,29 L31.5,31.5" fill="none" stroke="#5b189a" stroke-opacity="0.28"/>
+      <path d="M36.5,34.5 L36.5,25.5 M34,28 L36.5,25.5 L39,28" fill="none" stroke="#5b189a" stroke-opacity="0.28"/>
+    </g>
+
+  </g>
+</svg>

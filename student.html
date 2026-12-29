@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniParcel - Parcel Collection Portal</title>
+  <link rel="icon" type="image/jpeg" href="assets/uniparcel-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <style>
+    /* ── Reset & Tokens ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary:        #5b189a;
+      --primary-dark:   #3f0e6e;
+      --primary-light:  #e9d5ff;
+      --accent:         #f5b800;
+      --success:        #16a34a;
+      --error:          #dc2626;
+      --gray-50:        #f8fafc;
+      --gray-100:       #f1f5f9;
+      --gray-200:       #e2e8f0;
+      --gray-300:       #cbd5e1;
+      --gray-400:       #94a3b8;
+      --gray-500:       #64748b;
+      --gray-600:       #475569;
+      --gray-700:       #334155;
+      --gray-800:       #1e293b;
+      --gray-900:       #0f172a;
+      --radius-sm:      6px;
+      --radius-md:      10px;
+      --radius-lg:      14px;
+      --radius-xl:      20px;
+      --radius-full:    9999px;
+      --shadow-sm:      0 1px 3px rgba(0,0,0,.06);
+      --shadow-md:      0 4px 12px rgba(0,0,0,.08);
+      --shadow-lg:      0 8px 24px rgba(0,0,0,.10);
+      --shadow-xl:      0 16px 40px rgba(0,0,0,.13);
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f6f0ff;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(91, 24, 154, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(245, 184, 0, 0.12) 0%, transparent 42%),
+        url("assets/parcel-bg-pattern.svg");
+      background-size: auto, auto, 320px 320px;
+      background-attachment: fixed;
+      color: var(--gray-900);
+      min-height: 100vh;
+    }
+
+    /* ── Navbar ─────────────────────────────────────────────────── */
+    .top-navbar {
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-container {
+      max-width: 1280px; margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1rem; flex-wrap: wrap;
+    }
+    .brand-wrapper {
+      display: flex; align-items: center; gap: 0.65rem; cursor: pointer;
+    }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; color: white;
+    }
+    .brand-text h1 { font-size: 1.05rem; font-weight: 900; color: var(--gray-900); }
+    .brand-text p  { font-size: 0.72rem; color: var(--gray-500); font-weight: 500; }
+    .brand-badge {
+      font-size: 0.6rem; font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; padding: 0.15rem 0.45rem;
+      border-radius: var(--radius-sm); border: 1px solid;
+      vertical-align: middle; margin-left: 0.35rem;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .btn-secondary-nav {
+      padding: 0.4rem 0.85rem; border-radius: var(--radius-full);
+      border: 1px solid var(--gray-200); background: white;
+      font-size: 0.78rem; font-weight: 700; color: var(--gray-700);
+      cursor: pointer; transition: all 0.2s; display: inline-flex;
+      align-items: center; gap: 0.35rem;
+    }
+    .btn-secondary-nav:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ── Main layout (fluid glide transitions) ─────────────────── */
+    .main-content {
+      max-width: 1140px; margin: 0 auto;
+      padding: 2.25rem 1.5rem;
+      min-height: calc(100vh - 135px);
+    }
+
+    .student-portal-grid {
+      display: flex;
+      flex-direction: row-reverse;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 0;
+      max-width: 1100px;
+      margin: 0.75rem auto 0;
+      transition: gap 0.55s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .student-portal-grid.has-result {
+      gap: 1.75rem;
+      margin-top: 0;
+    }
+
+    #credentialsCard {
+      flex: 0 1 460px;
+      width: 100%;
+      transition: flex-basis 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .student-portal-grid.has-result #credentialsCard {
+      flex: 0 0 390px;
+    }
+
+    #studentMainDisplay {
+      flex: 0 0 0;
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translateX(-24px) scale(0.98);
+      transition:
+        flex-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        max-width 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s ease 0.08s,
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .student-portal-grid.has-result #studentMainDisplay {
+      flex: 1 1 0;
+      max-width: 700px;
+      opacity: 1;
+      overflow: visible;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+
+    .parcel-result-card {
+      animation: cardSettle 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardSettle {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 768px) {
+      .student-portal-grid {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      .student-portal-grid.has-result {
+        gap: 1.35rem;
+      }
+      #credentialsCard,
+      .student-portal-grid.has-result #credentialsCard {
+        flex: 0 0 auto;
+        width: 100%;
+      }
+      #studentMainDisplay {
+        flex: 0 0 auto;
+        max-width: 100%;
+        max-height: 0;
+        transform: translateY(-14px) scale(0.98);
+        transition:
+          max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.4s ease 0.06s,
+          transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .student-portal-grid.has-result #studentMainDisplay {
+        flex: 0 0 auto;
+        max-width: 100%;
+        max-height: 1200px;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ── App Card ───────────────────────────────────────────────── */
+    .app-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-200);
+      box-shadow: 0 10px 28px rgba(91, 24, 154, 0.07);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--gray-100);
+      background: var(--gray-50);
+    }
+    .card-header-title {
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .card-icon {
+      width: 38px; height: 38px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .card-header-title h2 { font-size: 1rem; font-weight: 800; color: var(--gray-900); }
+    .card-header-title p  { font-size: 0.78rem; color: var(--gray-500); }
+    .card-body { padding: 1.35rem 1.5rem; }
+
+    /* ── Form controls ──────────────────────────────────────────── */
+    .form-label {
+      display: block; font-size: 0.8rem; font-weight: 700;
+      color: var(--gray-700); margin-bottom: 0.35rem;
+    }
+    .input-with-icon { position: relative; }
+    .input-icon {
+      position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; pointer-events: none;
+    }
+    .form-control {
+      width: 100%;
+      padding: 0.72rem 0.9rem 0.72rem 2.4rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      font-family: inherit; font-size: 0.9rem; color: var(--gray-900);
+      background: white; outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(91,24,154,0.14);
+    }
+
+    /* ── Buttons ────────────────────────────────────────────────── */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.65rem 1.25rem; border-radius: var(--radius-md); font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all 0.2s; border: none; }
+    .btn-primary  { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn-secondary { background: var(--gray-100); color: var(--gray-700); border: 1px solid var(--gray-200); }
+    .btn-secondary:hover { background: var(--gray-200); }
+    .btn-block { width: 100%; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; }
+
+    /* ── Parcel result card ─────────────────────────────────────── */
+    .parcel-result-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .parcel-banner {
+      padding: 1.25rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      color: white;
+    }
+    .banner-ready        { background: linear-gradient(135deg, #4c0e7a, #6b21a8); border-bottom: 3px solid #f5b800; }
+    .banner-not-ready    { background: linear-gradient(135deg, #92400e, #78350f); }
+    .banner-paid         { background: linear-gradient(135deg, #065f46, #064e3b); }
+    .banner-completed    { background: linear-gradient(135deg, #374151, #1f2937); }
+    .status-badge-mini {
+      font-size: 0.65rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 0.2rem 0.6rem;
+      background: rgba(255,255,255,0.2); border-radius: var(--radius-full);
+    }
+
+    .shelf-location-highlight {
+      background: linear-gradient(135deg, #faf5ff, #f3e8ff);
+      border: 2px solid #d8b4fe;
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .shelf-code-label { font-size: 0.7rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.25rem; }
+    .shelf-code-display { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 900; color: var(--gray-900); }
+    .shelf-instruction { font-size: 0.72rem; color: var(--gray-500); margin-top: 0.2rem; }
+
+    .fee-highlight-card {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--gray-50); border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md); padding: 0.9rem 1rem;
+      margin-bottom: 1rem;
+    }
+    .fee-info h4 { font-size: 0.82rem; font-weight: 800; color: var(--gray-900); }
+    .fee-info p  { font-size: 0.72rem; color: var(--gray-500); }
+    .fee-amount  { font-size: 1.35rem; font-weight: 900; color: var(--primary); }
+
+    .detail-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-bottom: 1rem; }
+    .detail-table td { padding: 0.45rem 0; border-bottom: 1px solid var(--gray-100); }
+    .detail-table td:first-child { color: var(--gray-500); font-weight: 600; width: 40%; }
+    .detail-table td:last-child  { color: var(--gray-900); font-weight: 700; text-align: right; }
+
+    /* ── Ticket / QR pass ───────────────────────────────────────── */
+    .ticket-wrapper {
+      border-radius: var(--radius-xl); border: 2px solid var(--gray-200);
+      overflow: hidden; background: white; box-shadow: var(--shadow-lg);
+    }
+    .ticket-header {
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: white; padding: 1rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .ticket-body { padding: 1.25rem; }
+    .ticket-codes-row {
+      display: flex; gap: 1rem; align-items: flex-start; flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .ticket-qr-block { text-align: center; }
+    .ticket-qr-label { font-size: 0.65rem; font-weight: 700; color: var(--gray-500); text-transform: uppercase; margin-bottom: 0.25rem; }
+    .ticket-1d-block { flex: 1; min-width: 180px; text-align: center; }
+
+    /* ── Toast ──────────────────────────────────────────────────── */
+    .toast-container {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      display: flex; flex-direction: column; gap: 0.5rem; z-index: 9999;
+    }
+    .toast {
+      background: white; border-radius: var(--radius-lg);
+      padding: 0.85rem 1.1rem; box-shadow: var(--shadow-xl);
+      border-left: 4px solid var(--primary);
+      display: flex; align-items: center; gap: 0.65rem;
+      font-size: 0.82rem; font-weight: 600; max-width: 340px;
+      animation: toastIn 0.3s ease;
+    }
+    .toast.success { border-color: var(--success); }
+    .toast.error   { border-color: var(--error); }
+    @keyframes toastIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+
+    /* ── Modal ──────────────────────────────────────────────────── */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15,23,42,0.55); backdrop-filter: blur(4px);
+      z-index: 1000; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: white; border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl); width: 100%; max-width: 480px;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-header {
+      padding: 1.15rem 1.5rem;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-header h3 { font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+    .modal-close-btn { background: none; border: none; font-size: 1.1rem; cursor: pointer; color: var(--gray-500); padding: 0.2rem; }
+    .modal-body { padding: 1.35rem 1.5rem; }
+
+    .payment-method-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem; }
+    .method-tab {
+      padding: 0.65rem; border-radius: var(--radius-md);
+      border: 1.5px solid var(--gray-200); background: var(--gray-50);
+      text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .method-tab.active { border-color: var(--primary); background: #eff6ff; }
+    .method-tab-icon  { font-size: 1.35rem; margin-bottom: 0.2rem; }
+    .method-tab-title { font-size: 0.75rem; font-weight: 700; }
+    .gateway-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .gateway-option {
+      padding: 0.65rem; border-radius: var(--radius-md);
+      border: 1.5px solid var(--gray-200); background: white;
+      text-align: center; cursor: pointer; transition: all 0.2s;
+    }
+    .gateway-option.selected { border-color: var(--primary); background: #eff6ff; }
+    .gateway-option:hover    { border-color: var(--primary); }
+    .gateway-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 800; margin: 0 auto 0.3rem; }
+    .gateway-name { font-size: 0.72rem; font-weight: 700; color: var(--gray-700); }
+
+    footer {
+      background: var(--gray-800); color: var(--gray-400);
+      padding: 1.25rem 1.5rem; font-size: 0.78rem; margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-navbar">
+    <div class="nav-container">
+      <div class="brand-wrapper" onclick="location.reload()">
+        <img src="assets/uniparcel-logo.jpg" alt="UniParcel Logo" style="height:60px;width:auto;object-fit:contain;border-radius:8px;">
+        <div class="brand-text">
+          <h1>UniParcel <span class="brand-badge" style="background: #f3e8ff; color: #5b189a; border-color: #d8b4fe;">PARCEL PORTAL</span></h1>
+          <p>Pusat Mel Universiti • Self-Service Parcel Hub</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <span style="font-size: 0.78rem; font-weight: 700; color: var(--gray-500); background: var(--gray-100); padding: 0.4rem 0.85rem; border-radius: var(--radius-full);">
+          📍 Counter 1 · 8:30 AM – 5:00 PM
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="student-portal-grid" id="studentPortalGrid">
+
+      <div id="studentMainDisplay"></div>
+
+      <div class="app-card" id="credentialsCard">
+        <div class="card-header">
+          <div class="card-header-title">
+            <div class="card-icon" style="background: #f3e8ff; color: #5b189a;">🔑</div>
+            <div>
+              <h2>Parcel Lookup</h2>
+              <p>Search using your parcel details</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <form id="studentSearchForm" onsubmit="event.preventDefault(); StudentApp.handleSearch();">
+            <div class="form-group" style="margin-bottom: 0.95rem;">
+              <label class="form-label" for="studentNameInput">Receiver Name</label>
+              <div style="margin-bottom: 0.45rem; background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 8px; padding: 0.45rem 0.7rem; font-size: 0.78rem; font-weight: 800; color: #92400e; display: flex; align-items: center; gap: 0.4rem;">
+                <span>⚠️</span>
+                <span>Please enter the exact name as printed on the parcel.</span>
+              </div>
+              <div class="input-with-icon">
+                <span class="input-icon">👤</span>
+                <input
+                  type="text"
+                  id="studentNameInput"
+                  class="form-control"
+                  placeholder="e.g. Ahmad bin Zulkifli"
+                  autocomplete="name"
+                  required
+                >
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.15rem;">
+              <label class="form-label" for="studentTrackingInput">Tracking Number</label>
+              <div class="input-with-icon">
+                <span class="input-icon">📦</span>
+                <input
+                  type="text"
+                  id="studentTrackingInput"
+                  class="form-control"
+                  placeholder="e.g. SPXMY0829104, JNT982341201"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+            </div>
+
+            <button type="submit" id="searchSubmitBtn" class="btn btn-primary btn-block">
+              <span>🔍 Find &amp; Verify Parcel</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <footer>
+    <div style="max-width: 1140px; margin: 0 auto; text-align: center;">
+      <strong>UniParcel Portal</strong> &bull; Pusat Mel Universiti
+    </div>
+  </footer>
+
+  <script src="shared-db.js"></script>
+  <script src="student.js"></script>
+</body>
+</html>

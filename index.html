@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UniParcel - Campus Mail & Parcel Services</title>
+  <link rel="icon" type="image/jpeg" href="assets/uniparcel-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .hub-hero {
+      background: linear-gradient(135deg, #2e064d 0%, #5b189a 100%);
+      border-bottom: 4px solid #f5b800;
+      color: white;
+      padding: 3.5rem 1.5rem;
+      border-radius: var(--radius-xl);
+      margin-bottom: 2rem;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .instance-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 768px) {
+      .instance-cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .portal-launch-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 2px solid var(--gray-200);
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .portal-launch-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-xl);
+      border-color: var(--primary-light);
+    }
+    .portal-launch-card.student-card {
+      border-top: 6px solid #5b189a;
+    }
+    .portal-launch-card.staff-card {
+      border-top: 6px solid #f5b800;
+    }
+    .badge-pill {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-full);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: inline-block;
+      margin-bottom: 0.75rem;
+    }
+    .badge-pill.student { background: #f3e8ff; color: #5b189a; }
+    .badge-pill.staff { background: #fef9c3; color: #854d0e; }
+  </style>
+</head>
+<body style="background: #f8fafc;">
+
+  <!-- Top Navigation -->
+  <header class="top-navbar">
+    <div class="nav-container">
+      <div class="brand-wrapper" onclick="location.reload()">
+        <img src="assets/uniparcel-logo.jpg" alt="UniParcel Logo" style="height:60px;width:auto;object-fit:contain;border-radius:8px;">
+        <div class="brand-text">
+          <h1>UniParcel</h1>
+          <p>Pusat Mel Universiti &bull; Campus Mail &amp; Parcel Services</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a href="student.html" class="btn-secondary-nav" style="text-decoration: none;">
+          <span>🎓 Student Portal</span>
+        </a>
+        <a href="staff.html" class="btn-secondary-nav" style="text-decoration: none; border-color: #5b189a; color: #5b189a; font-weight: 700;">
+          <span>🏢 Staff Terminal</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+
+    <!-- Hero Banner -->
+    <div class="hub-hero">
+      <span style="background: rgba(255,255,255,0.15); padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+        Campus Logistics Portal
+      </span>
+      <h2 style="font-size: 2.25rem; font-weight: 900; margin: 0.75rem 0 0.5rem 0; letter-spacing: -0.02em;">
+        UniParcel Campus Mail &amp; Parcel System
+      </h2>
+      <p style="font-size: 1.05rem; opacity: 0.9; max-width: 620px; margin: 0 auto; line-height: 1.6;">
+        Official self-service gateway for students and staff counter operations at Pusat Mel Universiti.
+      </p>
+    </div>
+
+    <!-- Official Portal Access Cards -->
+    <div class="instance-cards-grid">
+
+      <!-- Student Portal Card -->
+      <div class="portal-launch-card student-card">
+        <div>
+          <span class="badge-pill student">Student Access</span>
+          <div style="font-size: 2.75rem; margin-bottom: 0.5rem;">🎓</div>
+          <h3 style="font-size: 1.45rem; font-weight: 900; color: var(--gray-900); margin-bottom: 0.5rem;">
+            Student Self-Service Portal
+          </h3>
+          <p style="font-size: 0.925rem; color: var(--gray-600); margin-bottom: 1.5rem; line-height: 1.6;">
+            Enter your receiver name and tracking number to verify your parcel in the live Pusat Mel database, view your Shelf No and Parcel No, and generate your 1D barcode pass for counter pickup.
+          </p>
+
+          <div style="background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 12px; padding: 1.15rem; margin-bottom: 1.5rem; font-size: 0.85rem;">
+            <div style="font-weight: 800; color: var(--gray-800); margin-bottom: 0.5rem;">Key Services:</div>
+            <ul style="padding-left: 1.2rem; color: var(--gray-600); line-height: 1.65;">
+              <li>Live parcel lookup by name &amp; tracking number</li>
+              <li>Clear Shelf No &amp; Parcel No display</li>
+              <li>Instant scannable 1D barcode pass</li>
+              <li>Telegram Mini App &amp; mobile ready</li>
+            </ul>
+          </div>
+        </div>
+
+        <a href="student.html" class="btn btn-primary btn-block" style="text-decoration: none; font-size: 1.05rem; padding: 0.85rem;">
+          <span>Open Student Portal →</span>
+        </a>
+      </div>
+
+      <!-- Staff Counter Terminal Card -->
+      <div class="portal-launch-card staff-card">
+        <div>
+          <span class="badge-pill staff">Authorized Staff Access</span>
+          <div style="font-size: 2.75rem; margin-bottom: 0.5rem;">🏢</div>
+          <h3 style="font-size: 1.45rem; font-weight: 900; color: var(--gray-900); margin-bottom: 0.5rem;">
+            Pusat Mel Counter Terminal
+          </h3>
+          <p style="font-size: 0.925rem; color: var(--gray-600); margin-bottom: 1.5rem; line-height: 1.6;">
+            Dedicated counter workstation for campus staff to scan 1D barcodes for instant out/taken confirmation, view parcels currently in store, and review or undo out history.
+          </p>
+
+          <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 1.15rem; margin-bottom: 1.5rem; font-size: 0.85rem;">
+            <div style="font-weight: 800; color: var(--gray-800); margin-bottom: 0.5rem;">Key Services:</div>
+            <ul style="padding-left: 1.2rem; color: var(--gray-600); line-height: 1.65;">
+              <li>1D barcode scan with instant Out / Taken confirmation</li>
+              <li>Live Parcels In Store view &amp; search</li>
+              <li>Out / Taken history with one-click Undo</li>
+              <li>Parcel No. &amp; shelf inventory tracking</li>
+            </ul>
+          </div>
+        </div>
+
+        <a href="staff.html" class="btn btn-primary btn-block" style="text-decoration: none; font-size: 1.05rem; padding: 0.85rem; background: #2e064d;">
+          <span>Open Staff Counter Terminal →</span>
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Campus Information & Facility Notice -->
+    <div class="app-card" style="margin-bottom: 2rem;">
+      <div class="card-header">
+        <div class="card-header-title">
+          <div class="card-icon" style="background: #f3e8ff; color: #5b189a;">📍</div>
+          <div>
+            <h2>Pusat Mel Campus Facility Information</h2>
+            <p>Collection guidelines and service hours</p>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+          <div style="background: #f8fafc; border: 1px solid var(--gray-200); border-radius: 12px; padding: 1.25rem;">
+            <h4 style="color: var(--gray-800); font-weight: 800; margin-bottom: 0.4rem;">🏛️ Counter Location</h4>
+            <p style="font-size: 0.85rem; color: var(--gray-600); line-height: 1.5;">
+              Pusat Mel Universiti<br>
+              Ground Floor, Student Services Complex<br>
+              Counters 1 &amp; 2
+            </p>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid var(--gray-200); border-radius: 12px; padding: 1.25rem;">
+            <h4 style="color: var(--gray-800); font-weight: 800; margin-bottom: 0.4rem;">⏰ Operating Hours</h4>
+            <p style="font-size: 0.85rem; color: var(--gray-600); line-height: 1.5;">
+              Monday – Thursday: 8:30 AM – 5:00 PM<br>
+              Friday: 8:30 AM – 12:15 PM, 2:45 PM – 5:00 PM<br>
+              Closed on Weekends &amp; Public Holidays
+            </p>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid var(--gray-200); border-radius: 12px; padding: 1.25rem;">
+            <h4 style="color: var(--gray-800); font-weight: 800; margin-bottom: 0.4rem;">📑 Pickup Policy</h4>
+            <p style="font-size: 0.85rem; color: var(--gray-600); line-height: 1.5;">
+              Present your <strong>1D Barcode Pass</strong> or Student Matric Card at Counter 1.<br>
+              Unclaimed parcels retained for 14 days.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <div style="max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <strong>UniParcel</strong> &bull; Pusat Mel Universiti &bull; Campus Mail &amp; Parcel Collection System
+      </div>
+      <div>
+        Authorized University Campus Service
+      </div>
+    </div>
+  </footer>
+
+  <script src="shared-db.js"></script>
+</body>
+</html>
