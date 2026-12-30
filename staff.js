@@ -217,7 +217,7 @@ const StaffApp = {
   },
 
   async pushParcelToServer(parcel, action = 'update') {
-    const targetUrl = (action === 'confirm_out' || action === 'undo_out')
+    const targetUrl = (action === 'confirm_out' || action === 'undo')
       ? this.MARK_TAKEN_URL
       : this.PARCELS_URL;
 
@@ -231,6 +231,7 @@ const StaffApp = {
           parcelNo: this.formatParcelNo(parcel),
           trackingNumber: parcel.trackingNo,
           receiverName: parcel.studentName,
+          tracking_number: parcel.trackingNo,
           courier: parcel.courier,
           shelfNo: parcel.shelfLocation,
           status: parcel.status,
@@ -532,7 +533,7 @@ const StaffApp = {
     if (updated) {
       UniSound.scanBeep();
       showAppToast(`Undo successful: ${updated.trackingNo} returned to In Store.`, 'info');
-      this.pushParcelToServer(updated, 'undo_out');
+      this.pushParcelToServer(updated, 'undo');
       this.renderStats();
       this.renderTable();
       this.renderOutHistory();
